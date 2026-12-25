@@ -1,7 +1,7 @@
 # Align Dial
 
-Live app: https://peterkuo.github.io/align-dial/  
-Public directory: https://peterkuo.github.io/webApps/  
+Live app: https://peterkuo.github.io/align-dial/
+Public directory: https://peterkuo.github.io/webApps/
 Current release: `v001 · Beta` · `by TaiOne`
 
 **Align Dial** is a minimalist daily visual-precision calibration tool — sister flagship to `chroma-daily`. A damped lower vernier dial (inspired by a vintage camera lens ring) lets you make single-thumb adjustments without obscuring the geometric figure above.

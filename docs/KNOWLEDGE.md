@@ -40,6 +40,7 @@
 ### 踩坑與解法（防重踩）
 - `2026-12-25`｜`history.mjs` 儲存隔離正則會擋下任何非 `getItem/setItem/removeItem` 的裸 `localStorage` 字樣｜一律直接呼叫 `localStorage.getItem/setItem/removeItem` 並包 `try/catch`。
 - `2026-12-25`｜`publish-app.mjs --publish --queue` 會設 `WEBAPP_DIRECTORY_QUEUE=1`｜專案 `tools/publish.mjs` 的 `syncDirectory()` 必須提前 `return`，否則會嘗試同步直呼 `public-directory.mjs` 搶 `webApps` 鎖 `[promote:global]`。
+- `2026-12-25`｜範本 `tools/smoke.mjs:202` 對 `URL` 物件重複呼叫 `pathToFileURL(offlinePath)`｜GitHub Actions 執行 Playwright 煙霧測試時會拋出 `ERR_INVALID_ARG_TYPE`，已改為 `offlinePath.href` `[promote:global]`。
 
 ### 🚫 故意不做／已否決方案（Anti-Patterns）
 - `2026-12-25`｜調整時即時顯示誤差數值｜會把純眼力測試變成看數字對齊，故作答期間僅顯示 `— px` / `— °`，鎖定後才揭曉誤差與輔助虛線。
@@ -47,4 +48,4 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-- `2026-12-25`｜首版 `v001 · Beta` 本機驗收全過：`verify.mjs` 19/19、`stability-lint` 0 error/0 warn、`stability-smoke` 5/5 gates、CDP 深度互動＋海報 PNG（176KB）＋RWD＋`de`/`ar`＋`file://` 離線單檔全過。待推送 GitHub Pages 與入目錄佇列。
+- `2026-12-25`｜首版 `v001 · Beta`（`789ddc2`）已建立 `peterkuo/align-dial`、推送 `main`、啟用 GitHub Pages（`status: "built"`），並以 `publish-app.mjs --publish --queue` 入列 `directory_queue`（`id: 4`）；隨後修復 `tools/smoke.mjs:202` 並同步更新文件推送。

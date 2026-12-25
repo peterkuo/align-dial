@@ -45,9 +45,10 @@ node tools/publish-app.mjs align-dial --publish --queue
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/align-dial`（分支 `main`，Pages 根目錄）
+- 儲存庫：`https://github.com/peterkuo/align-dial`（分支 `main`，Pages 來源 `main /`，`https_enforced: true`）
 - 正式網址：`https://peterkuo.github.io/align-dial/`
-- 目前狀態：建置與驗證中，待 `gh-throttle` 冷卻結束後建倉推送。
+- GitHub Pages 狀態：`pages build and deployment` 已成功（`status: "built"`）；公開目錄已入投遞佇列（`directory_queue id: 4`）。
+- 本機環境註記：從目前主機直連 `*.github.io`（包含 `align-dial/` 與 `webApps/`）皆出現 TCP 連線逾時（`curl exit 28`），故正式站 HTTP 狀態待外部網路／手機實機二次開啟確認。
 
 ## 如何查核線上版本與本機待發布內容
 - 正式站 `version.js` 應為 `const RELEASE = 'v001';`，首頁頂部顯示 `v001 · Beta by TaiOne`。
@@ -61,7 +62,8 @@ node tools/publish-app.mjs align-dial --publish --queue
 - `node tools/stability-lint.mjs align-dial`：0 error(s), 0 warn(s)。
 - `node tools/stability-smoke.mjs align-dial`：5/5 gates PASS。
 - 深度無頭瀏覽器互動煙霧測試（Edge CDP）：5 題每日流程（三點等距／水平傾角／字距平衡／視覺重心／圓心偏移）、阻尼滾輪拖曳與 `0.25×` 微調、`1080×1350` 瑞士海報 PNG 生成（176,942 bytes）、30 天 SVG 曲線、`localStorage` 重整還原、自由練習篩選不污染每日紀錄、桌面 `1280×800`＋手機直式 `390×844`＋橫式 `844×390` 無溢位、`de`/`ar`（RTL）無溢位、雙步重設與復原、`file://` 實開 `offline.html` 互動皆 PASS，0 `console.error`/0 `pageerror`。
-- 實機待測：iPhone Safari 加入主畫面、頂部安全區清晰度、單手阻尼滑動手感、原生分享 PNG 海報與 Android Chrome 觸控震動。
+- GitHub Actions `verify.yml`：修正範本 `tools/smoke.mjs:202` `pathToFileURL(offlinePath).href`（`offlinePath` 已是 `URL` 物件）導致的 `ERR_INVALID_ARG_TYPE`，已推送重跑。
+- 實機待測：外部網路／手機實機開啟正式站、iPhone Safari 加入主畫面、頂部安全區清晰度、單手阻尼滑動手感、原生分享 PNG 海報與 Android Chrome 觸控震動。
 
 ## 已知限制與下一步
-- 本機自動化驗證完成後，提交 `main`，依 `gh-throttle` 冷卻排程建倉、推送、啟用 Pages、驗收正式站、投遞 `webApps` 佇列並收尾歸檔。
+- `v001 · Beta` 已建倉推送至 GitHub Pages 並入 `webApps` 公開目錄佇列；後續由 `webApps` 專屬窗口執行 `directory-queue.mjs flush` 合併上線目錄，並依實機測試回饋決定何時移除 `Beta` 標記轉正。
