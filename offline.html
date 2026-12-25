@@ -1,0 +1,4497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="Align Dial — precision daily visual alignment test with a damped camera-lens dial. Calibrate center, horizon, spacing, kerning, and balance.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Align Dial">
+  <meta property="og:description" content="Precision daily visual alignment test with a damped dial. 5 challenges, 30-day curve, Swiss poster card.">
+  <title>Align Dial</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f4f2ec;
+  --surface: #faf9f5;
+  --surface-2: #e9e6dd;
+  --ink: #1e1d1b;
+  --ink-muted: #5f5c55;
+  --line: #d4d0c5;
+  --accent: #2c4a3e;
+  --accent-hover: #21382f;
+  --accent-soft: #e2e8e4;
+  --needle: #c44a39;
+  --ok: #266043;
+  --warn: #8c6222;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Hiragino Sans", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.num-tab {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.app-shell {
+  min-height: 100dvh;
+  max-width: 920px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    calc(env(safe-area-inset-bottom, 0px) + 14px)
+    max(14px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap-min);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.brand-meta {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  user-select: text;
+}
+
+.brand-meta .author {
+  opacity: 0.85;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#language {
+  min-width: 7.4rem;
+  max-width: 140px;
+  height: var(--tap-min);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover, #language:hover {
+  border-color: var(--ink-muted);
+}
+
+/* Subbar */
+.subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.seg-btn {
+  min-height: 36px;
+  min-width: 60px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.pips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.pip.current {
+  border-color: var(--ink);
+  transform: scale(1.15);
+}
+
+.pip.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.pip.great {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.pip.off {
+  background: var(--needle);
+  border-color: var(--needle);
+}
+
+.share-pill {
+  min-height: var(--tap-min);
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.share-pill:hover {
+  border-color: var(--ink-muted);
+}
+
+/* Workspace */
+.workspace {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.play-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-row[hidden] {
+  display: none;
+}
+
+.filter-chip {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #faf9f5;
+}
+
+/* Stage card */
+.stage-card {
+  flex: 1;
+  min-height: 240px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.84rem;
+}
+
+#taskCounter {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.meta-sep {
+  color: var(--line);
+}
+
+.stage-title {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-readout {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  min-width: 68px;
+  text-align: end;
+  flex-shrink: 0;
+}
+
+.canvas-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 165px;
+  width: 100%;
+}
+
+#stageSvg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  max-height: 360px;
+  display: block;
+  user-select: none;
+}
+
+.feedback-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 32px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-top: 1px dashed transparent;
+  padding-top: 6px;
+}
+
+.feedback-strip.revealed {
+  border-top-color: var(--line);
+}
+
+.tier-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.tier-badge:empty {
+  display: none;
+}
+
+.tier-badge.ok {
+  background: #dfeee6;
+  color: var(--ok);
+}
+
+.tier-badge.warn {
+  background: #f5ecdc;
+  color: var(--warn);
+}
+
+.tier-badge.off {
+  background: #f6e1dd;
+  color: var(--needle);
+}
+
+.feedback-score {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
+/* Lower Damped Dial */
+.dial-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.dial-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dial-hint {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fine-btn {
+  min-height: 34px;
+  min-width: 82px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.fine-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dial-housing {
+  display: grid;
+  grid-template-columns: var(--tap-min) minmax(0, 1fr) var(--tap-min);
+  align-items: center;
+  gap: 8px;
+}
+
+.nudge-btn {
+  width: var(--tap-min);
+  height: 58px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nudge-btn:hover {
+  border-color: var(--ink-muted);
+}
+
+.nudge-btn:active {
+  background: var(--surface-2);
+}
+
+.dial-track {
+  position: relative;
+  height: 58px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #edeae2 0%, #f8f7f2 42%, #e6e2d8 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.dial-track:active {
+  cursor: grabbing;
+}
+
+.dial-scale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dial-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.dial-fade-l {
+  left: 0;
+  background: linear-gradient(90deg, #ece9e0 0%, rgba(236, 233, 224, 0) 100%);
+}
+
+.dial-fade-r {
+  right: 0;
+  background: linear-gradient(270deg, #ece9e0 0%, rgba(236, 233, 224, 0) 100%);
+}
+
+.dial-needle {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--needle);
+  border-radius: 2px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.dial-needle::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--needle);
+}
+
+.dial-track.locked {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Primary & Secondary Buttons */
+.primary-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #faf9f5;
+  font: inherit;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.primary-btn:hover {
+  background: var(--accent-hover);
+}
+
+.secondary-btn {
+  min-height: var(--tap-min);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  border-color: var(--ink-muted);
+}
+
+.compact-btn {
+  width: auto;
+  min-height: var(--tap-min);
+  font-size: 0.86rem;
+}
+
+/* Results View */
+.results-view[hidden], .play-view[hidden] {
+  display: none;
+}
+
+.results-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.results-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.results-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.results-date {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.results-kpis {
+  display: flex;
+  gap: 18px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.kpi-label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-val {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) 74px 72px 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.row-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.row-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.row-bar-fill.ok { background: var(--ok); }
+.row-bar-fill.warn { background: var(--warn); }
+.row-bar-fill.off { background: var(--needle); }
+
+.row-err {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  text-align: end;
+}
+
+.row-score {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-align: end;
+}
+
+/* 30-Day Sparkline */
+.curve-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.curve-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.curve-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.curve-stats {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.curve-wrap {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 8px 10px;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.curve-empty {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.poster-block {
+  display: flex;
+  justify-content: center;
+}
+
+.poster-preview {
+  width: min(100%, 300px);
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  display: block;
+}
+
+.results-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Toast & Error Banner */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+  z-index: 40;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.error-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  padding: 10px 12px;
+  border: 1px solid var(--needle);
+  border-radius: 10px;
+  background: #fdf3f1;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  z-index: 50;
+  font-size: 0.82rem;
+}
+
+.error-banner[hidden] {
+  display: none;
+}
+
+.tiny-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* Dialog */
+dialog {
+  width: min(92vw, 480px);
+  max-height: 86dvh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+}
+
+dialog::backdrop {
+  background: rgba(20, 20, 18, 0.36);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.dialog-body {
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  max-height: calc(86dvh - 74px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.dialog-body p {
+  margin: 0;
+}
+
+.dialog-body h3 {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prefs-box {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prefs-box h3 {
+  margin: 0 0 2px;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.pref-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.reset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.danger-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d7aaa3;
+  border-radius: 9px;
+  background: #fdf4f2;
+  color: var(--needle);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update, #offline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#updateStatus {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+#versions {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--bg);
+}
+
+#versions summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+#pastVersions a {
+  color: var(--accent);
+  margin-inline-start: 8px;
+}
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+dialog footer a {
+  color: var(--accent);
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+
+dialog footer details pre {
+  font-size: 0.72rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  background: var(--bg);
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.more-apps-offline {
+  color: var(--ink-muted);
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Desktop spacious layout */
+@media (min-width: 760px) {
+  :root {
+    --top-gap: 14px;
+  }
+
+  .app-shell {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+    gap: 14px;
+  }
+
+  .brand {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  #language {
+    min-width: 112px;
+  }
+
+  .results-actions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Short landscape phones (e.g. 844x390) */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --top-gap: 10px;
+  }
+
+  .app-shell {
+    gap: 6px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+
+  .topbar {
+    min-height: 38px;
+  }
+
+  .play-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.9fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .filter-row {
+    grid-column: 1 / -1;
+  }
+
+  .stage-card {
+    min-height: 0;
+    padding: 8px 12px;
+  }
+
+  #stageSvg {
+    max-height: 190px;
+  }
+
+  .dial-panel {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name" dir="ltr">Align Dial</span>
+        <span class="brand-meta" dir="ltr"><small id="version">v001 · Beta</small> <span class="author">by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="subbar" aria-label="Mode">
+      <div class="segmented" role="tablist">
+        <button id="modeDailyBtn" type="button" role="tab" aria-selected="true" class="seg-btn active" data-text="modeDaily">Daily</button>
+        <button id="modePracticeBtn" type="button" role="tab" aria-selected="false" class="seg-btn" data-text="modePractice">Practice</button>
+      </div>
+      <div id="progressPips" class="pips" aria-live="polite"></div>
+      <button id="shareBtn" type="button" class="share-pill" aria-label="Share">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"></path>
+          <path d="m7 8 5-5 5 5"></path>
+          <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path>
+        </svg>
+        <span data-text="share">Share</span>
+      </button>
+    </nav>
+
+    <main class="workspace">
+      <section id="playView" class="play-view" aria-live="polite">
+        <div id="practiceFilters" class="filter-row" hidden>
+          <button type="button" class="filter-chip active" data-filter="all" data-text="filterAll">All</button>
+          <button type="button" class="filter-chip" data-filter="center" data-text="taskCenter">Center</button>
+          <button type="button" class="filter-chip" data-filter="horizon" data-text="taskHorizon">Horizon</button>
+          <button type="button" class="filter-chip" data-filter="spacing" data-text="taskSpacing">Spacing</button>
+          <button type="button" class="filter-chip" data-filter="kerning" data-text="taskKerning">Kerning</button>
+          <button type="button" class="filter-chip" data-filter="balance" data-text="taskBalance">Balance</button>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-head">
+            <div class="stage-meta">
+              <span id="taskCounter" class="num-tab" dir="ltr">01 / 05</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span id="taskTitle" class="stage-title">Center Offset</span>
+            </div>
+            <span id="stageReadout" class="stage-readout num-tab" dir="ltr">— px</span>
+          </div>
+
+          <div class="canvas-wrap">
+            <svg id="stageSvg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="Alignment figure"></svg>
+          </div>
+
+          <div id="feedbackStrip" class="feedback-strip" aria-live="polite">
+            <span id="feedbackTier" class="tier-badge"></span>
+            <span id="feedbackError" class="num-tab" dir="ltr"></span>
+            <span id="feedbackScore" class="num-tab feedback-score" dir="ltr"></span>
+          </div>
+        </div>
+
+        <div class="dial-panel">
+          <div class="dial-toolbar">
+            <span id="dialHint" class="dial-hint" data-text="dialHint">Drag the damped dial or press ← →</span>
+            <button id="fineBtn" type="button" class="fine-btn" aria-pressed="false" data-text="stdOn">1× Std</button>
+          </div>
+
+          <div class="dial-housing">
+            <button id="nudgeLeft" type="button" class="nudge-btn" aria-label="Nudge left">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+
+            <div id="dialTrack" class="dial-track" role="slider" tabindex="0" aria-label="Precision dial" aria-valuemin="-30" aria-valuemax="30" aria-valuenow="0">
+              <div class="dial-fade dial-fade-l" aria-hidden="true"></div>
+              <svg id="dialScale" class="dial-scale" viewBox="0 0 600 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+              <div class="dial-fade dial-fade-r" aria-hidden="true"></div>
+              <div class="dial-needle" aria-hidden="true"></div>
+            </div>
+
+            <button id="nudgeRight" type="button" class="nudge-btn" aria-label="Nudge right">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <button id="actionBtn" type="button" class="primary-btn" data-text="lockIn">Lock In</button>
+        </div>
+      </section>
+
+      <section id="resultsView" class="results-view" hidden>
+        <div class="results-card">
+          <div class="results-head">
+            <div>
+              <h1 class="results-title" data-text="dailyDoneTitle">Daily Report</h1>
+              <p id="resultsDate" class="results-date num-tab" dir="ltr"></p>
+            </div>
+            <div class="results-kpis">
+              <div class="kpi">
+                <span class="kpi-label" data-text="scoreLabel">Precision</span>
+                <strong id="resultsAvg" class="kpi-val num-tab" dir="ltr">—</strong>
+              </div>
+              <div class="kpi">
+                <span class="kpi-label" data-text="streakLabel">Streak</span>
+                <strong id="resultsStreak" class="kpi-val num-tab" dir="ltr">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="breakdownList" class="breakdown-list"></div>
+
+          <div class="curve-block">
+            <div class="curve-head">
+              <span class="curve-title" data-text="curveTitle">30-Day Curve</span>
+              <span id="curveStats" class="curve-stats num-tab" dir="ltr"></span>
+            </div>
+            <div id="curveWrap" class="curve-wrap"></div>
+          </div>
+
+          <div class="poster-block">
+            <canvas id="posterCanvas" width="1080" height="1350" class="poster-preview" aria-label="Swiss poster score card"></canvas>
+          </div>
+
+          <div class="results-actions">
+            <button id="copySummaryBtn" type="button" class="secondary-btn" data-text="copySummary">Copy</button>
+            <button id="shareResultBtn" type="button" class="primary-btn compact-btn" data-text="share">Share</button>
+            <button id="downloadPosterBtn" type="button" class="secondary-btn" data-text="downloadPoster">Poster PNG</button>
+            <button id="goPracticeBtn" type="button" class="secondary-btn" data-text="goPractice">Practice</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorTitle">Unexpected error</span>
+      <button id="errorReloadBtn" type="button" class="tiny-btn" data-text="errorReload">Reload</button>
+      <button id="errorResetBtn" type="button" class="tiny-btn" data-text="errorReset">Reset settings</button>
+    </div>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-body">
+      <div class="guide-list">
+        <p><strong data-text="guideHowLead"></strong> <span data-text="guideHowBody"></span></p>
+        <p><strong data-text="guideDialLead"></strong> <span data-text="guideDialBody"></span></p>
+        <p><strong data-text="guideModesLead"></strong> <span data-text="guideModesBody"></span></p>
+        <p><strong data-text="guidePrivacyLead"></strong> <span data-text="guidePrivacyBody"></span></p>
+      </div>
+
+      <section class="prefs-box">
+        <h3 data-text="prefsTitle">Preferences</h3>
+        <label class="pref-row">
+          <span data-text="prefSound">Dial click sound</span>
+          <input id="prefSound" type="checkbox">
+        </label>
+        <label class="pref-row">
+          <span data-text="prefHaptic">Haptic detents</span>
+          <input id="prefHaptic" type="checkbox">
+        </label>
+        <label class="pref-row">
+          <span data-text="prefFine">Start in 0.25× Fine mode</span>
+          <input id="prefFine" type="checkbox">
+        </label>
+        <div class="reset-row">
+          <button id="resetDataBtn" type="button" class="danger-btn" data-text="resetData">Reset local records</button>
+          <button id="undoResetBtn" type="button" class="secondary-btn tiny-btn" data-text="undo" hidden>Undo</button>
+        </div>
+      </section>
+
+    <p data-text="fixedVersion"></p>
+
+      <footer>
+        <p data-text="author"></p>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <p class="more-apps-offline"><span data-text="moreApps"></span> <span dir="ltr">peterkuo.github.io/webApps/</span></p>
+      </footer>
+    </div>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Align Dial",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "modeDaily": "Daily",
+    "modePractice": "Practice",
+    "share": "Share",
+    "taskCenter": "Center Offset",
+    "taskHorizon": "Level Horizon",
+    "taskSpacing": "Equal Spacing",
+    "taskKerning": "Optical Kerning",
+    "taskBalance": "Visual Balance",
+    "filterAll": "All",
+    "dialHint": "Drag the damped dial or press ← →",
+    "fineOn": "0.25× Fine",
+    "stdOn": "1× Std",
+    "lockIn": "Lock In",
+    "nextTask": "Next",
+    "viewResults": "View Report",
+    "nextPractice": "New Drill",
+    "tierPerfect": "Pinpoint",
+    "tierGreat": "Sharp",
+    "tierGood": "Solid",
+    "tierOff": "Off",
+    "dailyDoneTitle": "Daily Report",
+    "scoreLabel": "Precision",
+    "streakLabel": "Streak",
+    "daysUnit": "d",
+    "curveTitle": "30-Day Curve",
+    "curveEmpty": "Play more days to see your trend line.",
+    "copySummary": "Copy",
+    "downloadPoster": "Poster PNG",
+    "goPractice": "Practice",
+    "copiedToast": "Copied to clipboard",
+    "sharedToast": "Shared",
+    "posterSaved": "Poster PNG saved",
+    "copyFailed": "Copy unavailable — select manually",
+    "practiceStat": "Practice drills",
+    "prefsTitle": "Preferences",
+    "prefSound": "Dial click sound",
+    "prefHaptic": "Haptic detents",
+    "prefFine": "Start in 0.25× Fine mode",
+    "resetData": "Reset local records",
+    "resetConfirm": "Tap again to confirm",
+    "resetDone": "Local records cleared",
+    "undo": "Undo",
+    "guideHowLead": "Align by eye:",
+    "guideHowBody": "Complete 5 deterministic daily challenges — center offset, level horizon, equal spacing, optical kerning, and visual balance.",
+    "guideDialLead": "Damped lens dial:",
+    "guideDialBody": "Slide the lower vernier drum with one thumb without covering the figure above. Toggle 0.25× Fine (or hold Shift) for sub-pixel precision.",
+    "guideModesLead": "Daily & Practice:",
+    "guideModesBody": "Everyone gets the same 5 challenges each calendar day. Switch to Practice for unlimited drills by category without affecting your streak.",
+    "guidePrivacyLead": "Local-only privacy:",
+    "guidePrivacyBody": "Scores, 30-day curves, and preferences stay strictly in your browser. Zero accounts, zero uploads, full offline support.",
+    "moreApps": "More apps by TaiOne",
+    "errorTitle": "Unexpected error",
+    "errorReload": "Reload",
+    "errorReset": "Reset settings"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "Align Dial 視覺精度日測",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "modeDaily": "每日",
+    "modePractice": "練習",
+    "share": "分享",
+    "taskCenter": "圓心偏移",
+    "taskHorizon": "水平傾角",
+    "taskSpacing": "三點等距",
+    "taskKerning": "字距平衡",
+    "taskBalance": "視覺重心",
+    "filterAll": "全部",
+    "dialHint": "拖曳下方刻度環或按 ← → 微調",
+    "fineOn": "0.25× 微調",
+    "stdOn": "1× 標準",
+    "lockIn": "鎖定判斷",
+    "nextTask": "下一題",
+    "viewResults": "查看戰績",
+    "nextPractice": "下一題練習",
+    "tierPerfect": "極準",
+    "tierGreat": "精準",
+    "tierGood": "良好",
+    "tierOff": "偏差",
+    "dailyDoneTitle": "今日精度報告",
+    "scoreLabel": "平均精度",
+    "streakLabel": "連續天數",
+    "daysUnit": "天",
+    "curveTitle": "30 天精度曲線",
+    "curveEmpty": "累積更多天數即可繪製趨勢曲線。",
+    "copySummary": "複製戰績",
+    "downloadPoster": "海報 PNG",
+    "goPractice": "自由練習",
+    "copiedToast": "已複製到剪貼簿",
+    "sharedToast": "已開啟分享",
+    "posterSaved": "已儲存海報 PNG",
+    "copyFailed": "無法自動複製，請手動選取",
+    "practiceStat": "自由練習",
+    "prefsTitle": "偏好設定",
+    "prefSound": "刻度機械音",
+    "prefHaptic": "觸控微震動",
+    "prefFine": "預設開啟 0.25× 微調",
+    "resetData": "重設本機紀錄",
+    "resetConfirm": "再按一次確認清除",
+    "resetDone": "已清除本機紀錄",
+    "undo": "復原",
+    "guideHowLead": "每日五題校準：",
+    "guideHowBody": "依序完成圓心偏移、水平傾角、三點等距、字距平衡與視覺重心，精確結算 px 與角度誤差。",
+    "guideDialLead": "阻尼刻度滾輪：",
+    "guideDialBody": "單指在下半部滑動對準上方圖形，避免手指遮擋視線；切換 0.25× 微調（或按住 Shift）可進行次像素修正。",
+    "guideModesLead": "每日與練習：",
+    "guideModesBody": "每天使用相同種子產生 5 題；自由練習可針對特定題型無限訓練，不影響每日紀錄與連續天數。",
+    "guidePrivacyLead": "零上傳離線保存：",
+    "guidePrivacyBody": "戰績、30 天曲線與設定只留在本機瀏覽器，無需登入，斷網與單檔離線版均可完整使用。",
+    "moreApps": "查看 TaiOne 的其他應用程式",
+    "errorTitle": "發生未預期的錯誤",
+    "errorReload": "重新載入",
+    "errorReset": "重設設定"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "Align Dial 视觉精度日测",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "modeDaily": "每日",
+    "modePractice": "练习",
+    "share": "分享",
+    "taskCenter": "圆心偏移",
+    "taskHorizon": "水平倾角",
+    "taskSpacing": "三点等距",
+    "taskKerning": "字距平衡",
+    "taskBalance": "视觉重心",
+    "filterAll": "全部",
+    "dialHint": "拖动下方刻度环或按 ← → 微调",
+    "fineOn": "0.25× 微调",
+    "stdOn": "1× 标准",
+    "lockIn": "锁定判断",
+    "nextTask": "下一题",
+    "viewResults": "查看战绩",
+    "nextPractice": "下一题练习",
+    "tierPerfect": "极准",
+    "tierGreat": "精准",
+    "tierGood": "良好",
+    "tierOff": "偏差",
+    "dailyDoneTitle": "今日精度报告",
+    "scoreLabel": "平均精度",
+    "streakLabel": "连续天数",
+    "daysUnit": "天",
+    "curveTitle": "30 天精度曲线",
+    "curveEmpty": "完成更多每日测试即可查看趋势。",
+    "copySummary": "复制战绩",
+    "downloadPoster": "海报 PNG",
+    "goPractice": "自由练习",
+    "copiedToast": "已复制到剪贴板",
+    "sharedToast": "已打开分享",
+    "posterSaved": "已保存海报 PNG",
+    "copyFailed": "无法自动复制，请手动选取",
+    "practiceStat": "自由练习",
+    "prefsTitle": "偏好设置",
+    "prefSound": "刻度机械音",
+    "prefHaptic": "触控微震动",
+    "prefFine": "默认开启 0.25× 微调",
+    "resetData": "重置本地记录",
+    "resetConfirm": "再按一次确认清除",
+    "resetDone": "已清除本地记录",
+    "undo": "撤销",
+    "guideHowLead": "每日五题校准：",
+    "guideHowBody": "完成圆心偏移、水平倾角、三点等距、字距平衡与视觉重心，精确结算误差。",
+    "guideDialLead": "阻尼刻度滚轮：",
+    "guideDialBody": "单指在下半屏滑动微调上方图形，避免遮挡视线；切换 0.25× 微调或按住 Shift 可精细校准。",
+    "guideModesLead": "每日与练习：",
+    "guideModesBody": "每天使用统一随机种子；自由练习可按题型无限训练，不影响连续天数。",
+    "guidePrivacyLead": "零上传隐私：",
+    "guidePrivacyBody": "成绩与设置仅保存在本机浏览器，无需账号，支持离线使用。",
+    "moreApps": "查看 TaiOne 的其他应用",
+    "errorTitle": "发生意外错误",
+    "errorReload": "重新加载",
+    "errorReset": "重置设置"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "Align Dial 視覚精度テスト",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべて表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "読み込めませんでした。接続を確認してからもう一度開いてください。",
+    "language": "言語",
+    "auto": "自動検出",
+    "help": "ヘルプ",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome の「⋮」メニューから「インストール」または「ホーム画面に追加」を選び、画面に従います。",
+    "download": "オフライン HTML を保存",
+    "browserUpdates": "ブラウザで開くたびに更新を自動でチェックします。",
+    "updates": "ホーム画面版は「更新を確認してインストール」を押したときだけ更新し、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン HTML ファイルで保存します。インストール済みアプリは更新されません。",
+    "fixedVersion": "この HTML ファイルはオンラインでも自動更新されません。新版が必要なときは再ダウンロードしてください。",
+    "author": "TaiOne（タイワン）。この小さな道具で、台湾が少し身近になれば嬉しいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新版です。",
+    "updated": "更新を保存しました。次回開くときに反映されます。",
+    "updateFailed": "更新できませんでした。接続して再試行してください。",
+    "modeDaily": "今日",
+    "modePractice": "練習",
+    "share": "共有",
+    "taskCenter": "中心オフセット",
+    "taskHorizon": "水平傾き",
+    "taskSpacing": "三点等間隔",
+    "taskKerning": "カーニング",
+    "taskBalance": "視覚重心",
+    "filterAll": "すべて",
+    "dialHint": "下のダイヤルを操作、または ← → キー",
+    "fineOn": "0.25× 微調整",
+    "stdOn": "1× 標準",
+    "lockIn": "決定",
+    "nextTask": "次へ",
+    "viewResults": "結果を見る",
+    "nextPractice": "次の練習",
+    "tierPerfect": "完璧",
+    "tierGreat": "正確",
+    "tierGood": "良好",
+    "tierOff": "ズレ",
+    "dailyDoneTitle": "本日の精度レポート",
+    "scoreLabel": "精度",
+    "streakLabel": "連続",
+    "daysUnit": "日",
+    "curveTitle": "30日間の推移",
+    "curveEmpty": "続けてプレイすると曲線が表示されます。",
+    "copySummary": "コピー",
+    "downloadPoster": "ポスター PNG",
+    "goPractice": "自由練習",
+    "copiedToast": "コピーしました",
+    "sharedToast": "共有を開きました",
+    "posterSaved": "PNG を保存しました",
+    "copyFailed": "コピーできませんでした",
+    "practiceStat": "練習回数",
+    "prefsTitle": "設定",
+    "prefSound": "ダイヤルクリック音",
+    "prefHaptic": "触覚フィードバック",
+    "prefFine": "起動時に 0.25× 微調整",
+    "resetData": "ローカル記録を初期化",
+    "resetConfirm": "もう一度押して確定",
+    "resetDone": "記録を消去しました",
+    "undo": "戻す",
+    "guideHowLead": "毎日 5 問：",
+    "guideHowBody": "中心・水平・等間隔・カーニング・重心の誤差を計測します。",
+    "guideDialLead": "ダンパー付きダイヤル：",
+    "guideDialBody": "図形を隠さずに下部ダイヤルで調整できます。0.25×（Shift キー）で細かく合わせられます。",
+    "guideModesLead": "今日と練習：",
+    "guideModesBody": "毎日は全員同じ問題。練習モードは連続記録に影響しません。",
+    "guidePrivacyLead": "端末内保存：",
+    "guidePrivacyBody": "記録はブラウザ内だけに保存され、オフラインで動作します。",
+    "moreApps": "TaiOne の他のアプリを見る",
+    "errorTitle": "予期しないエラー",
+    "errorReload": "再読み込み",
+    "errorReset": "設定をリセット"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "Align Dial 시각 정밀도",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 별도 탭에서 열리며 자동 업데이트되지 않고 설정도 따로 저장됩니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 보기",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "이전 버전이 없습니다.",
+    "pastUnavailable": "연결을 확인한 뒤 다시 열어 주세요.",
+    "language": "언어",
+    "auto": "자동 감지",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가.",
+    "installAndroid": "Chrome의 ⋮ 메뉴에서 설치 또는 홈 화면에 추가를 선택하세요.",
+    "download": "오프라인 HTML 저장",
+    "browserUpdates": "브라우저로 열 때마다 업데이트를 확인합니다.",
+    "updates": "홈 화면 앱은 “업데이트 확인 및 설치”를 누를 때만 업데이트되며 다음 실행 시 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML 파일로 저장합니다. 설치된 앱은 업데이트되지 않습니다.",
+    "fixedVersion": "이 HTML 파일은 온라인에서도 자동 업데이트되지 않습니다.",
+    "author": "TaiOne은 타이완과 비슷하게 들립니다. 대만이 조금 더 가까워지길 바랍니다.",
+    "clear": "지우기",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "업데이트를 저장했습니다. 다음에 열면 적용됩니다.",
+    "updateFailed": "업데이트 실패. 연결 후 다시 시도하세요.",
+    "modeDaily": "오늘",
+    "modePractice": "연습",
+    "share": "공유",
+    "taskCenter": "중심 오프셋",
+    "taskHorizon": "수평 기울기",
+    "taskSpacing": "삼점 등간격",
+    "taskKerning": "커닝 균형",
+    "taskBalance": "시각 균형",
+    "filterAll": "전체",
+    "dialHint": "아래 다이얼을 드래그하거나 ← → 키 사용",
+    "fineOn": "0.25× 미세",
+    "stdOn": "1× 표준",
+    "lockIn": "확인",
+    "nextTask": "다음",
+    "viewResults": "결과 보기",
+    "nextPractice": "새 연습",
+    "tierPerfect": "정확",
+    "tierGreat": "예리",
+    "tierGood": "양호",
+    "tierOff": "오차",
+    "dailyDoneTitle": "오늘의 정밀도 보고서",
+    "scoreLabel": "정밀도",
+    "streakLabel": "연속",
+    "daysUnit": "일",
+    "curveTitle": "30일 추이",
+    "curveEmpty": "더 많은 기록을 쌓으면 그래프가 표시됩니다.",
+    "copySummary": "복사",
+    "downloadPoster": "포스터 PNG",
+    "goPractice": "자유 연습",
+    "copiedToast": "클립보드에 복사됨",
+    "sharedToast": "공유 열림",
+    "posterSaved": "PNG 저장됨",
+    "copyFailed": "복사할 수 없습니다",
+    "practiceStat": "연습 횟수",
+    "prefsTitle": "설정",
+    "prefSound": "다이얼 클릭음",
+    "prefHaptic": "진동 피드백",
+    "prefFine": "기본 0.25× 미세 모드",
+    "resetData": "로컬 기록 초기화",
+    "resetConfirm": "다시 눌러 확인",
+    "resetDone": "기록 삭제됨",
+    "undo": "실행 취소",
+    "guideHowLead": "매일 5문제:",
+    "guideHowBody": "중심, 수평, 등간격, 커닝, 균형 오차를 정밀하게 측정합니다.",
+    "guideDialLead": "감쇠 다이얼:",
+    "guideDialBody": "도형을 가리지 않고 하단 다이얼로 미세 조정할 수 있습니다.",
+    "guideModesLead": "오늘 및 연습:",
+    "guideModesBody": "매일 같은 시드로 출제되며 연습은 연속 기록에 영향을 주지 않습니다.",
+    "guidePrivacyLead": "로컬 저장:",
+    "guidePrivacyBody": "기록은 브라우저에만 저장되며 오프라인으로 작동합니다.",
+    "moreApps": "TaiOne의 다른 앱 보기",
+    "errorTitle": "예상치 못한 오류",
+    "errorReload": "새로고침",
+    "errorReset": "설정 초기화"
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Align Dial",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes separados o descarga su archivo HTML.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Conéctate a internet y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, pulsa Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre ⋮ y elige Instalar o Añadir a pantalla de inicio.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "En la app instalada, pulsa “Buscar e instalar actualizaciones”. Se aplica la próxima vez que la abras.",
+    "downloadHelp": "Guarda esta versión como HTML sin conexión. No actualiza la app instalada.",
+    "fixedVersion": "Este archivo HTML nunca se actualiza solo, aunque haya conexión.",
+    "author": "TaiOne suena a Taiwán. Ojalá acerque Taiwán un poco más a ti.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Comprobando…",
+    "latest": "Ya está actualizada.",
+    "updated": "Actualización guardada. Se aplicará la próxima vez.",
+    "updateFailed": "Error al actualizar. Reintenta con conexión.",
+    "modeDaily": "Diario",
+    "modePractice": "Práctica",
+    "share": "Compartir",
+    "taskCenter": "Centro",
+    "taskHorizon": "Horizonte",
+    "taskSpacing": "Espaciado",
+    "taskKerning": "Kerning",
+    "taskBalance": "Equilibrio",
+    "filterAll": "Todo",
+    "dialHint": "Arrastra el dial o usa ← →",
+    "fineOn": "0.25× Fino",
+    "stdOn": "1× Std",
+    "lockIn": "Fijar",
+    "nextTask": "Siguiente",
+    "viewResults": "Ver informe",
+    "nextPractice": "Otra",
+    "tierPerfect": "Exacto",
+    "tierGreat": "Preciso",
+    "tierGood": "Bien",
+    "tierOff": "Desvío",
+    "dailyDoneTitle": "Informe diario",
+    "scoreLabel": "Precisión",
+    "streakLabel": "Racha",
+    "daysUnit": "d",
+    "curveTitle": "Curva 30 días",
+    "curveEmpty": "Completa más días para ver tu tendencia.",
+    "copySummary": "Copiar",
+    "downloadPoster": "Póster PNG",
+    "goPractice": "Práctica",
+    "copiedToast": "Copiado",
+    "sharedToast": "Compartido",
+    "posterSaved": "PNG guardado",
+    "copyFailed": "No se pudo copiar",
+    "practiceStat": "Prácticas",
+    "prefsTitle": "Preferencias",
+    "prefSound": "Clic del dial",
+    "prefHaptic": "Vibración háptica",
+    "prefFine": "Iniciar en modo 0.25× Fino",
+    "resetData": "Restablecer datos locales",
+    "resetConfirm": "Pulsa otra vez para confirmar",
+    "resetDone": "Registros borrados",
+    "undo": "Deshacer",
+    "guideHowLead": "5 retos diarios:",
+    "guideHowBody": "Ajusta centro, horizonte, espaciado, kerning y equilibrio con error exacto en px y grados.",
+    "guideDialLead": "Dial amortiguado:",
+    "guideDialBody": "Desliza la rueda inferior sin tapar la figura. Activa 0.25× Fino (o Shift) para mayor precisión.",
+    "guideModesLead": "Diario y Práctica:",
+    "guideModesBody": "Misma semilla diaria para todos; la práctica es ilimitada y no afecta la racha.",
+    "guidePrivacyLead": "Solo local:",
+    "guidePrivacyBody": "Tus registros quedan en tu navegador, sin cuentas ni subidas.",
+    "moreApps": "Más apps de TaiOne",
+    "errorTitle": "Error inesperado",
+    "errorReload": "Recargar",
+    "errorReset": "Restablecer ajustes"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Align Dial",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com ajustes separados ou baixe seu arquivo HTML.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Mostrar todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Nenhuma versão anterior disponível.",
+    "pastUnavailable": "Conecte-se à internet e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra ⋮ e escolha Instalar ou Adicionar à tela inicial.",
+    "download": "Baixar HTML offline",
+    "browserUpdates": "O navegador verifica atualizações ao abrir a página.",
+    "updates": "No app instalado, toque em “Verificar e instalar atualizações”. Vale na próxima abertura.",
+    "downloadHelp": "Salva esta versão como arquivo HTML offline. Não atualiza o app instalado.",
+    "fixedVersion": "Este arquivo HTML nunca se atualiza sozinho, mesmo online.",
+    "author": "TaiOne lembra Taiwan. Espero que traga Taiwan para perto de você.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Já está atualizado.",
+    "updated": "Atualização salva para a próxima abertura.",
+    "updateFailed": "Falha ao atualizar. Tente com internet.",
+    "modeDaily": "Diário",
+    "modePractice": "Prática",
+    "share": "Compartilhar",
+    "taskCenter": "Centro",
+    "taskHorizon": "Horizonte",
+    "taskSpacing": "Espaçamento",
+    "taskKerning": "Kerning",
+    "taskBalance": "Equilíbrio",
+    "filterAll": "Tudo",
+    "dialHint": "Arraste o dial ou use ← →",
+    "fineOn": "0.25× Fino",
+    "stdOn": "1× Std",
+    "lockIn": "Confirmar",
+    "nextTask": "Próxima",
+    "viewResults": "Ver relatório",
+    "nextPractice": "Nova",
+    "tierPerfect": "Exato",
+    "tierGreat": "Preciso",
+    "tierGood": "Bom",
+    "tierOff": "Desvio",
+    "dailyDoneTitle": "Relatório diário",
+    "scoreLabel": "Precisão",
+    "streakLabel": "Sequência",
+    "daysUnit": "d",
+    "curveTitle": "Curva 30 dias",
+    "curveEmpty": "Complete mais dias para ver a curva.",
+    "copySummary": "Copiar",
+    "downloadPoster": "Pôster PNG",
+    "goPractice": "Prática",
+    "copiedToast": "Copiado",
+    "sharedToast": "Compartilhado",
+    "posterSaved": "PNG salvo",
+    "copyFailed": "Não foi possível copiar",
+    "practiceStat": "Práticas",
+    "prefsTitle": "Preferências",
+    "prefSound": "Som de clique do dial",
+    "prefHaptic": "Vibração tátil",
+    "prefFine": "Iniciar em modo 0.25× Fino",
+    "resetData": "Redefinir registros locais",
+    "resetConfirm": "Toque novamente para confirmar",
+    "resetDone": "Registros apagados",
+    "undo": "Desfazer",
+    "guideHowLead": "5 desafios diários:",
+    "guideHowBody": "Alinhe centro, horizonte, espaçamento, kerning e equilíbrio com erro em px e graus.",
+    "guideDialLead": "Dial amortecido:",
+    "guideDialBody": "Gire a roda inferior sem cobrir o desenho. Use 0.25× Fino (ou Shift) para mais precisão.",
+    "guideModesLead": "Diário e Prática:",
+    "guideModesBody": "Mesma semente diária para todos; a prática é livre e não altera a sequência.",
+    "guidePrivacyLead": "Apenas local:",
+    "guidePrivacyBody": "Seus dados ficam somente no navegador, sem contas ou envios.",
+    "moreApps": "Mais apps de TaiOne",
+    "errorTitle": "Erro inesperado",
+    "errorReload": "Recarregar",
+    "errorReset": "Redefinir ajustes"
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Align Dial",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet ou téléchargez son fichier HTML.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Tout afficher",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Connectez-vous puis rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari : Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez ⋮ puis Installer ou Ajouter à l’écran d’accueil.",
+    "download": "Télécharger HTML hors ligne",
+    "browserUpdates": "Le navigateur vérifie les mises à jour à l’ouverture.",
+    "updates": "Dans l’app installée, cliquez sur « Vérifier et installer ». Effet au prochain lancement.",
+    "downloadHelp": "Enregistre cette version en fichier HTML autonome sans mettre à jour l’app installée.",
+    "fixedVersion": "Ce fichier HTML ne se met jamais à jour, même en ligne.",
+    "author": "TaiOne évoque Taïwan. J’espère rapprocher Taïwan de vous.",
+    "clear": "Effacer",
+    "checkUpdate": "Vérifier et installer",
+    "checking": "Vérification…",
+    "latest": "Déjà à jour.",
+    "updated": "Mise à jour enregistrée pour la prochaine ouverture.",
+    "updateFailed": "Échec. Réessayez en ligne.",
+    "modeDaily": "Jour",
+    "modePractice": "Libre",
+    "share": "Partager",
+    "taskCenter": "Centre",
+    "taskHorizon": "Horizon",
+    "taskSpacing": "Espacement",
+    "taskKerning": "Crénage",
+    "taskBalance": "Équilibre",
+    "filterAll": "Tout",
+    "dialHint": "Glissez la molette ou utilisez ← →",
+    "fineOn": "0.25× Fin",
+    "stdOn": "1× Std",
+    "lockIn": "Valider",
+    "nextTask": "Suivant",
+    "viewResults": "Rapport",
+    "nextPractice": "Autre",
+    "tierPerfect": "Parfait",
+    "tierGreat": "Précis",
+    "tierGood": "Bon",
+    "tierOff": "Écart",
+    "dailyDoneTitle": "Bilan du jour",
+    "scoreLabel": "Précision",
+    "streakLabel": "Série",
+    "daysUnit": "j",
+    "curveTitle": "Courbe 30 jours",
+    "curveEmpty": "Jouez plusieurs jours pour voir la courbe.",
+    "copySummary": "Copier",
+    "downloadPoster": "Affiche PNG",
+    "goPractice": "Libre",
+    "copiedToast": "Copié",
+    "sharedToast": "Partagé",
+    "posterSaved": "PNG enregistré",
+    "copyFailed": "Copie impossible",
+    "practiceStat": "Exercices",
+    "prefsTitle": "Préférences",
+    "prefSound": "Clic de la molette",
+    "prefHaptic": "Retour haptique",
+    "prefFine": "Démarrer en 0.25× Fin",
+    "resetData": "Réinitialiser les données",
+    "resetConfirm": "Appuyer encore pour confirmer",
+    "resetDone": "Données effacées",
+    "undo": "Annuler",
+    "guideHowLead": "5 défis quotidiens :",
+    "guideHowBody": "Centre, horizon, espacement, crénage et équilibre mesurés en px et degrés.",
+    "guideDialLead": "Molette amortie :",
+    "guideDialBody": "Réglez depuis le bas sans masquer la figure. Utilisez 0.25× Fin (ou Maj).",
+    "guideModesLead": "Jour et Libre :",
+    "guideModesBody": "Même graine chaque jour ; le mode libre n’affecte pas votre série.",
+    "guidePrivacyLead": "100 % local :",
+    "guidePrivacyBody": "Scores et réglages restent dans le navigateur, hors ligne.",
+    "moreApps": "Autres apps de TaiOne",
+    "errorTitle": "Erreur inattendue",
+    "errorReload": "Recharger",
+    "errorReset": "Réinitialiser"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Align Dial",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Ältere Version in einem neuen Tab öffnen oder als HTML-Datei laden.",
+    "openPast": "Öffnen",
+    "savePast": "Laden",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Online verbinden und Verlauf erneut öffnen.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari: Teilen → Zum Home-Bildschirm → Hinzufügen.",
+    "installAndroid": "In Chrome: ⋮ → Installieren oder Zum Startbildschirm.",
+    "download": "Offline-HTML laden",
+    "browserUpdates": "Der Browser prüft beim Öffnen auf Updates.",
+    "updates": "In der App nur per „Nach Updates suchen“. Gilt ab dem nächsten Start.",
+    "downloadHelp": "Speichert diese Version als Offline-HTML. Aktualisiert nicht die installierte App.",
+    "fixedVersion": "Diese HTML-Datei aktualisiert sich auch online nicht.",
+    "author": "TaiOne klingt wie Taiwan.",
+    "clear": "Löschen",
+    "checkUpdate": "Nach Updates suchen",
+    "checking": "Prüfe…",
+    "latest": "Aktuell.",
+    "updated": "Update gespeichert. Gilt beim nächsten Öffnen.",
+    "updateFailed": "Update fehlgeschlagen.",
+    "modeDaily": "Täglich",
+    "modePractice": "Übung",
+    "share": "Teilen",
+    "taskCenter": "Mittelpunkt",
+    "taskHorizon": "Horizont",
+    "taskSpacing": "Abstand",
+    "taskKerning": "Kerning",
+    "taskBalance": "Balance",
+    "filterAll": "Alle",
+    "dialHint": "Stellrad drehen oder ← → drücken",
+    "fineOn": "0.25× Fein",
+    "stdOn": "1× Std",
+    "lockIn": "Einrasten",
+    "nextTask": "Weiter",
+    "viewResults": "Auswertung",
+    "nextPractice": "Neue Übung",
+    "tierPerfect": "Exakt",
+    "tierGreat": "Präzise",
+    "tierGood": "Gut",
+    "tierOff": "Daneben",
+    "dailyDoneTitle": "Tagesbericht",
+    "scoreLabel": "Genauigkeit",
+    "streakLabel": "Serie",
+    "daysUnit": "T",
+    "curveTitle": "30-Tage-Kurve",
+    "curveEmpty": "Weitere Tage abschließen für die Kurve.",
+    "copySummary": "Kopieren",
+    "downloadPoster": "Poster-PNG",
+    "goPractice": "Übung",
+    "copiedToast": "Kopiert",
+    "sharedToast": "Geteilt",
+    "posterSaved": "PNG gespeichert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "practiceStat": "Übungen",
+    "prefsTitle": "Einstellungen",
+    "prefSound": "Rastgeräusch",
+    "prefHaptic": "Haptik-Impuls",
+    "prefFine": "Start in 0.25× Fein",
+    "resetData": "Lokale Daten löschen",
+    "resetConfirm": "Erneut tippen zum Bestätigen",
+    "resetDone": "Daten gelöscht",
+    "undo": "Rückgängig",
+    "guideHowLead": "5 Tagesaufgaben:",
+    "guideHowBody": "Mitte, Horizont, Abstand, Kerning und Balance auf px und Grad genau prüfen.",
+    "guideDialLead": "Gedämpftes Stellrad:",
+    "guideDialBody": "Unten justieren, ohne die Grafik zu verdecken. Mit 0.25× Fein (oder Umschalt) feinregeln.",
+    "guideModesLead": "Täglich & Übung:",
+    "guideModesBody": "Täglich identische Aufgaben; Übungen beeinflussen die Serie nicht.",
+    "guidePrivacyLead": "Nur lokal:",
+    "guidePrivacyBody": "Ergebnisse bleiben im Browser, ohne Konto und offline nutzbar.",
+    "moreApps": "Weitere Apps von TaiOne",
+    "errorTitle": "Unerwarteter Fehler",
+    "errorReload": "Neu laden",
+    "errorReset": "Zurücksetzen"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Align Dial",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in un’altra scheda o scarica il file HTML.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente.",
+    "pastUnavailable": "Connettiti e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatico",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari: Condividi → Aggiungi a Home → Aggiungi.",
+    "installAndroid": "In Chrome: ⋮ → Installa o Aggiungi a schermata Home.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser controlla gli aggiornamenti all’apertura.",
+    "updates": "Nell’app installata usa “Controlla aggiornamenti”. Vale al prossimo avvio.",
+    "downloadHelp": "Salva questa versione in HTML offline senza aggiornare l’app installata.",
+    "fixedVersion": "Questo file HTML non si aggiorna mai da solo.",
+    "author": "TaiOne richiama Taiwan.",
+    "clear": "Cancella",
+    "checkUpdate": "Controlla aggiornamenti",
+    "checking": "Verifica…",
+    "latest": "Già aggiornato.",
+    "updated": "Aggiornamento salvato per il prossimo avvio.",
+    "updateFailed": "Aggiornamento non riuscito.",
+    "modeDaily": "Giorno",
+    "modePractice": "Pratica",
+    "share": "Condividi",
+    "taskCenter": "Centro",
+    "taskHorizon": "Orizzonte",
+    "taskSpacing": "Spaziatura",
+    "taskKerning": "Kerning",
+    "taskBalance": "Equilibrio",
+    "filterAll": "Tutto",
+    "dialHint": "Trascina la ghiera o usa ← →",
+    "fineOn": "0.25× Fine",
+    "stdOn": "1× Std",
+    "lockIn": "Blocca",
+    "nextTask": "Avanti",
+    "viewResults": "Risultati",
+    "nextPractice": "Nuova",
+    "tierPerfect": "Perfetto",
+    "tierGreat": "Preciso",
+    "tierGood": "Buono",
+    "tierOff": "Scarto",
+    "dailyDoneTitle": "Report giornaliero",
+    "scoreLabel": "Precisione",
+    "streakLabel": "Serie",
+    "daysUnit": "g",
+    "curveTitle": "Curva 30 giorni",
+    "curveEmpty": "Completa altri giorni per vedere il grafico.",
+    "copySummary": "Copia",
+    "downloadPoster": "Poster PNG",
+    "goPractice": "Pratica",
+    "copiedToast": "Copiato",
+    "sharedToast": "Condiviso",
+    "posterSaved": "PNG salvato",
+    "copyFailed": "Copia non riuscita",
+    "practiceStat": "Esercizi",
+    "prefsTitle": "Preferenze",
+    "prefSound": "Scatto ghiera",
+    "prefHaptic": "Feedback aptico",
+    "prefFine": "Avvia in 0.25× Fine",
+    "resetData": "Reimposta dati locali",
+    "resetConfirm": "Tocca di nuovo per confermare",
+    "resetDone": "Dati cancellati",
+    "undo": "Annulla",
+    "guideHowLead": "5 prove al giorno:",
+    "guideHowBody": "Centro, orizzonte, spaziatura, kerning ed equilibrio misurati in px e gradi.",
+    "guideDialLead": "Ghiera smorzata:",
+    "guideDialBody": "Regola dal basso senza coprire la figura. Usa 0.25× Fine (o Maiusc).",
+    "guideModesLead": "Giorno e Pratica:",
+    "guideModesBody": "Stesso seme quotidiano per tutti; la pratica non cambia la serie.",
+    "guidePrivacyLead": "Solo locale:",
+    "guidePrivacyBody": "Punteggi salvati solo nel browser, anche offline.",
+    "moreApps": "Altre app di TaiOne",
+    "errorTitle": "Errore imprevisto",
+    "errorReload": "Ricarica",
+    "errorReset": "Reimposta"
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Align Dial Точность глаза",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте старую версию в новой вкладке или скачайте файл HTML.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Показать все",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет прошлых версий.",
+    "pastUnavailable": "Подключитесь к сети и откройте историю снова.",
+    "language": "Язык",
+    "auto": "Авто",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari: Поделиться → На экран «Домой» → Добавить.",
+    "installAndroid": "В Chrome: ⋮ → Установить или Добавить на главный экран.",
+    "download": "Скачать офлайн HTML",
+    "browserUpdates": "Браузер проверяет обновления при открытии.",
+    "updates": "В установленном приложении нажмите «Проверить обновления».",
+    "downloadHelp": "Сохраняет текущую версию в HTML без обновления приложения.",
+    "fixedVersion": "Этот HTML-файл никогда не обновляется сам.",
+    "author": "TaiOne созвучно с Тайванем.",
+    "clear": "Очистить",
+    "checkUpdate": "Проверить обновления",
+    "checking": "Проверка…",
+    "latest": "Актуальная версия.",
+    "updated": "Обновление сохранено до следующего запуска.",
+    "updateFailed": "Ошибка обновления.",
+    "modeDaily": "День",
+    "modePractice": "Тренинг",
+    "share": "Поделиться",
+    "taskCenter": "Центр",
+    "taskHorizon": "Горизонт",
+    "taskSpacing": "Интервал",
+    "taskKerning": "Кернинг",
+    "taskBalance": "Баланс",
+    "filterAll": "Все",
+    "dialHint": "Тяните колесо или жмите ← →",
+    "fineOn": "0.25× Точно",
+    "stdOn": "1× Стд",
+    "lockIn": "Готово",
+    "nextTask": "Далее",
+    "viewResults": "Итоги",
+    "nextPractice": "Ещё",
+    "tierPerfect": "Точно",
+    "tierGreat": "Остро",
+    "tierGood": "Хорошо",
+    "tierOff": "Сдвиг",
+    "dailyDoneTitle": "Итоги дня",
+    "scoreLabel": "Точность",
+    "streakLabel": "Серия",
+    "daysUnit": "д",
+    "curveTitle": "График 30 дней",
+    "curveEmpty": "Пройдите больше дней для графика.",
+    "copySummary": "Копировать",
+    "downloadPoster": "Постер PNG",
+    "goPractice": "Тренинг",
+    "copiedToast": "Скопировано",
+    "sharedToast": "Готово",
+    "posterSaved": "PNG сохранён",
+    "copyFailed": "Не удалось скопировать",
+    "practiceStat": "Тренировок",
+    "prefsTitle": "Настройки",
+    "prefSound": "Щелчок колеса",
+    "prefHaptic": "Виброотклик",
+    "prefFine": "Старт в 0.25× Точно",
+    "resetData": "Сбросить данные",
+    "resetConfirm": "Нажмите ещё раз",
+    "resetDone": "Данные очищены",
+    "undo": "Отменить",
+    "guideHowLead": "5 задач в день:",
+    "guideHowBody": "Центр, горизонт, интервал, кернинг и баланс с точностью до px и градуса.",
+    "guideDialLead": "Демпфированное колесо:",
+    "guideDialBody": "Крутите нижнее кольцо, не закрывая фигуру. 0.25× для микронастройки.",
+    "guideModesLead": "День и Тренинг:",
+    "guideModesBody": "Одинаковые задачи каждый день; тренинг не влияет на серию.",
+    "guidePrivacyLead": "Только локально:",
+    "guidePrivacyBody": "Данные хранятся только в браузере и работают офлайн.",
+    "moreApps": "Другие приложения TaiOne",
+    "errorTitle": "Ошибка",
+    "errorReload": "Перезагрузить",
+    "errorReset": "Сбросить"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Align Dial",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Sabit sürümü yeni sekmede açın veya HTML dosyasını indirin.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tümünü göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Eski sürüm yok.",
+    "pastUnavailable": "İnternete bağlanıp tekrar açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle.",
+    "installAndroid": "Chrome’da ⋮ → Yükle veya Ana ekrana ekle.",
+    "download": "Çevrimdışı HTML indir",
+    "browserUpdates": "Tarayıcı açılışta güncellemeleri denetler.",
+    "updates": "Uygulamada yalnızca “Güncellemeleri denetle” ile güncellenir.",
+    "downloadHelp": "Bu sürümü çevrimdışı HTML olarak kaydeder.",
+    "fixedVersion": "Bu HTML dosyası kendi kendine güncellenmez.",
+    "author": "TaiOne, Tayvan gibi okunur.",
+    "clear": "Temizle",
+    "checkUpdate": "Güncellemeleri denetle",
+    "checking": "Denetleniyor…",
+    "latest": "Güncel.",
+    "updated": "Güncelleme kaydedildi.",
+    "updateFailed": "Güncelleme başarısız.",
+    "modeDaily": "Günlük",
+    "modePractice": "Alıştırma",
+    "share": "Paylaş",
+    "taskCenter": "Merkez",
+    "taskHorizon": "Ufuk",
+    "taskSpacing": "Aralık",
+    "taskKerning": "Kerning",
+    "taskBalance": "Denge",
+    "filterAll": "Tümü",
+    "dialHint": "Kadranı sürükle veya ← → kullan",
+    "fineOn": "0.25× İnce",
+    "stdOn": "1× Std",
+    "lockIn": "Kilitle",
+    "nextTask": "Sonraki",
+    "viewResults": "Rapor",
+    "nextPractice": "Yeni",
+    "tierPerfect": "Kusursuz",
+    "tierGreat": "Keskin",
+    "tierGood": "İyi",
+    "tierOff": "Sapma",
+    "dailyDoneTitle": "Günlük rapor",
+    "scoreLabel": "Hassasiyet",
+    "streakLabel": "Seri",
+    "daysUnit": "g",
+    "curveTitle": "30 günlük eğri",
+    "curveEmpty": "Eğri için daha fazla gün tamamla.",
+    "copySummary": "Kopyala",
+    "downloadPoster": "Poster PNG",
+    "goPractice": "Alıştırma",
+    "copiedToast": "Kopyalandı",
+    "sharedToast": "Paylaşıldı",
+    "posterSaved": "PNG kaydedildi",
+    "copyFailed": "Kopyalanamadı",
+    "practiceStat": "Alıştırmalar",
+    "prefsTitle": "Tercihler",
+    "prefSound": "Kadran tık sesi",
+    "prefHaptic": "Dokunsal titreşim",
+    "prefFine": "0.25× İnce ile başla",
+    "resetData": "Yerel kayıtları sıfırla",
+    "resetConfirm": "Onaylamak için tekrar bas",
+    "resetDone": "Kayıtlar silindi",
+    "undo": "Geri al",
+    "guideHowLead": "Günlük 5 görev:",
+    "guideHowBody": "Merkez, ufuk, aralık, kerning ve denge hatalarını px ve dereceyle ölçer.",
+    "guideDialLead": "Sönümlü kadran:",
+    "guideDialBody": "Şekli kapatmadan alttan ayarlayın. 0.25× İnce ile hassas kaydırın.",
+    "guideModesLead": "Günlük ve Alıştırma:",
+    "guideModesBody": "Her gün aynı tohum; alıştırma seriyi etkilemez.",
+    "guidePrivacyLead": "Yalnızca yerel:",
+    "guidePrivacyBody": "Veriler tarayıcıda kalır, çevrimdışı çalışır.",
+    "moreApps": "TaiOne’ın diğer uygulamaları",
+    "errorTitle": "Beklenmeyen hata",
+    "errorReload": "Yenile",
+    "errorReset": "Sıfırla"
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "Align Dial دقة البصر",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصداراً ثابتاً في تبويب جديد أو نزّل ملف HTML.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض الكل",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة.",
+    "pastUnavailable": "اتصل بالإنترنت وأعد فتح السجل.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "مساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari: مشاركة ← إضافة إلى الشاشة الرئيسية.",
+    "installAndroid": "في Chrome: ⋮ ← تثبيت أو إضافة إلى الشاشة الرئيسية.",
+    "download": "تنزيل HTML دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند الفتح.",
+    "updates": "في التطبيق المثبت اضغط «التحقق من التحديثات».",
+    "downloadHelp": "يحفظ هذا الإصدار كملف HTML مستقل.",
+    "fixedVersion": "لا يتحدث ملف HTML تلقائياً أبداً.",
+    "author": "TaiOne يشبه نطق تايوان.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات",
+    "checking": "جارٍ الفحص…",
+    "latest": "محدّث بالفعل.",
+    "updated": "حُفظ التحديث للتشغيل القادم.",
+    "updateFailed": "تعذر التحديث.",
+    "modeDaily": "يومي",
+    "modePractice": "تدريب",
+    "share": "مشاركة",
+    "taskCenter": "المركز",
+    "taskHorizon": "الأفق",
+    "taskSpacing": "التباعد",
+    "taskKerning": "تقنين الحروف",
+    "taskBalance": "التوازن",
+    "filterAll": "الكل",
+    "dialHint": "اسحب القرص السفلي أو استخدم ← →",
+    "fineOn": "0.25× دقيق",
+    "stdOn": "1× قياسي",
+    "lockIn": "تثبيت",
+    "nextTask": "التالي",
+    "viewResults": "التقرير",
+    "nextPractice": "جديد",
+    "tierPerfect": "مطابق",
+    "tierGreat": "دقيق",
+    "tierGood": "جيد",
+    "tierOff": "انحراف",
+    "dailyDoneTitle": "التقرير اليومي",
+    "scoreLabel": "الدقة",
+    "streakLabel": "التسلسل",
+    "daysUnit": "ي",
+    "curveTitle": "منحنى 30 يوماً",
+    "curveEmpty": "أكمل أياماً أخرى لعرض المنحنى.",
+    "copySummary": "نسخ",
+    "downloadPoster": "ملصق PNG",
+    "goPractice": "تدريب",
+    "copiedToast": "تم النسخ",
+    "sharedToast": "تمت المشاركة",
+    "posterSaved": "حُفظت الصورة",
+    "copyFailed": "تعذر النسخ",
+    "practiceStat": "تمارين",
+    "prefsTitle": "التفضيلات",
+    "prefSound": "صوت القرص",
+    "prefHaptic": "اهتزاز خفيف",
+    "prefFine": "البدء بوضع 0.25×",
+    "resetData": "إعادة ضبط البيانات",
+    "resetConfirm": "اضغط مجدداً للتأكيد",
+    "resetDone": "تم المسح",
+    "undo": "تراجع",
+    "guideHowLead": "5 مهام يومية:",
+    "guideHowBody": "اضبط المركز والأفق والتباعد وتقنين الحروف والتوازن بالبكسل والدرجة.",
+    "guideDialLead": "قرص مخمّد:",
+    "guideDialBody": "اسحب العجلة السفلية دون تغطية الشكل. فعّل 0.25× للدقة الفائقة.",
+    "guideModesLead": "يومي وتدريب:",
+    "guideModesBody": "نفس الأسئلة اليومية للجميع؛ التدريب لا يؤثر على التسلسل.",
+    "guidePrivacyLead": "محلي بالكامل:",
+    "guidePrivacyBody": "تُحفظ النتائج في المتصفح فقط ويعمل دون اتصال.",
+    "moreApps": "تطبيقات أخرى من TaiOne",
+    "errorTitle": "خطأ غير متوقع",
+    "errorReload": "إعادة التحميل",
+    "errorReset": "إعادة الضبط"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "Align Dial दृश्य सटीकता",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "वर्तमान संस्करण",
+    "pastHint": "पुराने संस्करण को नए टैब में खोलें या HTML डाउनलोड करें।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड",
+    "pastAll": "सभी दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण नहीं।",
+    "pastUnavailable": "इंटरनेट से जुड़ें और फिर खोलें।",
+    "language": "भाषा",
+    "auto": "स्वतः",
+    "help": "मदद",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर → होम स्क्रीन पर जोड़ें।",
+    "installAndroid": "Chrome में ⋮ → इंस्टॉल या होम स्क्रीन पर जोड़ें।",
+    "download": "ऑफ़लाइन HTML डाउनलोड करें",
+    "browserUpdates": "खोलते ही ब्राउज़र अपडेट जांचता है।",
+    "updates": "इंस्टॉल ऐप में “अपडेट जांचें” दबाएँ।",
+    "downloadHelp": "यह संस्करण ऑफ़लाइन HTML में सहेजता है।",
+    "fixedVersion": "यह HTML फ़ाइल अपने आप अपडेट नहीं होती।",
+    "author": "TaiOne का उच्चारण ताइवान जैसा है।",
+    "clear": "साफ़ करें",
+    "checkUpdate": "अपडेट जांचें",
+    "checking": "जांच हो रही है…",
+    "latest": "नवीनतम है।",
+    "updated": "अपडेट सहेजा गया।",
+    "updateFailed": "अपडेट विफल।",
+    "modeDaily": "दैनिक",
+    "modePractice": "अभ्यास",
+    "share": "साझा करें",
+    "taskCenter": "केंद्र",
+    "taskHorizon": "क्षितिज",
+    "taskSpacing": "दूरी",
+    "taskKerning": "कर्निंग",
+    "taskBalance": "संतुलन",
+    "filterAll": "सभी",
+    "dialHint": "डायल घुमाएँ या ← → दबाएँ",
+    "fineOn": "0.25× सूक्ष्म",
+    "stdOn": "1× मानक",
+    "lockIn": "लॉक करें",
+    "nextTask": "अगला",
+    "viewResults": "रिपोर्ट",
+    "nextPractice": "नया",
+    "tierPerfect": "सटीक",
+    "tierGreat": "तेज़",
+    "tierGood": "अच्छा",
+    "tierOff": "विचलन",
+    "dailyDoneTitle": "दैनिक रिपोर्ट",
+    "scoreLabel": "सटीकता",
+    "streakLabel": "लगातार",
+    "daysUnit": "दि",
+    "curveTitle": "30-दिन वक्र",
+    "curveEmpty": "वक्र देखने के लिए और दिन पूरा करें।",
+    "copySummary": "कॉपी",
+    "downloadPoster": "पोस्टर PNG",
+    "goPractice": "अभ्यास",
+    "copiedToast": "कॉपी हो गया",
+    "sharedToast": "साझा किया",
+    "posterSaved": "PNG सहेजा गया",
+    "copyFailed": "कॉपी विफल",
+    "practiceStat": "अभ्यास",
+    "prefsTitle": "प्राथमिकताएँ",
+    "prefSound": "डायल क्लिक ध्वनि",
+    "prefHaptic": "हैप्टिक कंपन",
+    "prefFine": "0.25× सूक्ष्म से शुरू करें",
+    "resetData": "स्थानीय रिकॉर्ड रीसेट करें",
+    "resetConfirm": "पुष्टि के लिए फिर दबाएँ",
+    "resetDone": "रिकॉर्ड साफ़ हुए",
+    "undo": "पूर्ववत",
+    "guideHowLead": "दैनिक 5 चुनौती:",
+    "guideHowBody": "केंद्र, क्षितिज, दूरी, कर्निंग और संतुलन की सटीकता px व डिग्री में मापें।",
+    "guideDialLead": "डैम्प्ड डायल:",
+    "guideDialBody": "आकृति को ढके बिना नीचे से समायोजित करें।",
+    "guideModesLead": "दैनिक व अभ्यास:",
+    "guideModesBody": "हर दिन समान प्रश्न; अभ्यास लगातार स्कोर नहीं बदलता।",
+    "guidePrivacyLead": "केवल स्थानीय:",
+    "guidePrivacyBody": "डेटा ब्राउज़र में रहता है और ऑफ़लाइन चलता है।",
+    "moreApps": "TaiOne के अन्य ऐप",
+    "errorTitle": "अनपेक्षित त्रुटि",
+    "errorReload": "पुनः लोड करें",
+    "errorReset": "रीसेट करें"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "Align Dial দৃশ্য সূক্ষ্মতা",
+    "pastTitle": "সংস্করণ ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ডাউনলোড করুন।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব দেখান",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেটে যুক্ত হয়ে আবার খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন।",
+    "installAndroid": "Chrome-এ ⋮ → ইনস্টল বা হোম স্ক্রিনে যোগ করুন।",
+    "download": "অফলাইন HTML ডাউনলোড",
+    "browserUpdates": "খোলার সময় ব্রাউজার আপডেট যাচাই করে।",
+    "updates": "ইনস্টল করা অ্যাপে “আপডেট যাচাই” চাপুন।",
+    "downloadHelp": "এই সংস্করণটি অফলাইন HTML হিসেবে সংরক্ষণ করে।",
+    "fixedVersion": "এই HTML ফাইলটি নিজে আপডেট হয় না।",
+    "author": "TaiOne উচ্চারণে তাইওয়ানের মতো।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট যাচাই",
+    "checking": "যাচাই হচ্ছে…",
+    "latest": "সর্বশেষ সংস্করণ।",
+    "updated": "আপডেট সংরক্ষিত হয়েছে।",
+    "updateFailed": "আপডেট ব্যর্থ।",
+    "modeDaily": "দৈনিক",
+    "modePractice": "অনুশীলন",
+    "share": "শেয়ার",
+    "taskCenter": "কেন্দ্র",
+    "taskHorizon": "দিগন্ত",
+    "taskSpacing": "ব্যবধান",
+    "taskKerning": "কার্নিং",
+    "taskBalance": "ভারসাম্য",
+    "filterAll": "সব",
+    "dialHint": "ডায়াল টানুন বা ← → চাপুন",
+    "fineOn": "0.25× সূক্ষ্ম",
+    "stdOn": "1× মানক",
+    "lockIn": "লক করুন",
+    "nextTask": "পরবর্তী",
+    "viewResults": "রিপোর্ট",
+    "nextPractice": "নতুন",
+    "tierPerfect": "নিখুঁত",
+    "tierGreat": "সূক্ষ্ম",
+    "tierGood": "ভালো",
+    "tierOff": "বিচ্যুতি",
+    "dailyDoneTitle": "দৈনিক রিপোর্ট",
+    "scoreLabel": "সূক্ষ্মতা",
+    "streakLabel": "ধারাবাহিক",
+    "daysUnit": "দিন",
+    "curveTitle": "৩০ দিনের রেখা",
+    "curveEmpty": "রেখা দেখতে আরও দিন খেলুন।",
+    "copySummary": "কপি",
+    "downloadPoster": "পোস্টার PNG",
+    "goPractice": "অনুশীলন",
+    "copiedToast": "কপি হয়েছে",
+    "sharedToast": "শেয়ার হয়েছে",
+    "posterSaved": "PNG সংরক্ষিত",
+    "copyFailed": "কপি ব্যর্থ",
+    "practiceStat": "অনুশীলন",
+    "prefsTitle": "পছন্দ",
+    "prefSound": "ডায়াল ক্লিক শব্দ",
+    "prefHaptic": "হ্যাপটিক ভাইব্রেশন",
+    "prefFine": "0.25× সূক্ষ্ম দিয়ে শুরু",
+    "resetData": "স্থানীয় রেকর্ড রিসেট",
+    "resetConfirm": "নিশ্চিত করতে আবার চাপুন",
+    "resetDone": "রেকর্ড মুছে গেছে",
+    "undo": "পূর্বাবস্থায়",
+    "guideHowLead": "দৈনিক ৫টি কাজ:",
+    "guideHowBody": "কেন্দ্র, দিগন্ত, ব্যবধান, কার্নিং ও ভারসাম্য px ও ডিগ্রিতে মাপুন।",
+    "guideDialLead": "ড্যাম্পড ডায়াল:",
+    "guideDialBody": "আকৃতি না ঢেকে নিচের ডায়াল ঘোরান।",
+    "guideModesLead": "দৈনিক ও অনুশীলন:",
+    "guideModesBody": "প্রতিদিন একই প্রশ্ন; অনুশীলন ধারাবাহিকতায় প্রভাব ফেলে না।",
+    "guidePrivacyLead": "শুধুই স্থানীয়:",
+    "guidePrivacyBody": "ডেটা ব্রাউজারেই থাকে এবং অফলাইনে চলে।",
+    "moreApps": "TaiOne-এর অন্য অ্যাপ",
+    "errorTitle": "অপ্রত্যাশিত ত্রুটি",
+    "errorReload": "পুনরায় লোড",
+    "errorReset": "রিসেট"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Align Dial",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru atau unduh file HTML.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Tidak ada versi sebelumnya.",
+    "pastUnavailable": "Sambungkan internet lalu buka lagi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari: Bagikan → Tambah ke Layar Utama.",
+    "installAndroid": "Di Chrome: ⋮ → Instal atau Tambahkan ke layar utama.",
+    "download": "Unduh HTML offline",
+    "browserUpdates": "Browser memeriksa pembaruan saat dibuka.",
+    "updates": "Di aplikasi terinstal tekan “Periksa pembaruan”.",
+    "downloadHelp": "Simpan versi ini sebagai HTML offline.",
+    "fixedVersion": "File HTML ini tidak pernah memperbarui dirinya sendiri.",
+    "author": "TaiOne terdengar seperti Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Sudah terbaru.",
+    "updated": "Pembaruan disimpan.",
+    "updateFailed": "Pembaruan gagal.",
+    "modeDaily": "Harian",
+    "modePractice": "Latihan",
+    "share": "Bagikan",
+    "taskCenter": "Pusat",
+    "taskHorizon": "Horison",
+    "taskSpacing": "Jarak",
+    "taskKerning": "Kerning",
+    "taskBalance": "Keseimbangan",
+    "filterAll": "Semua",
+    "dialHint": "Geser dial atau tekan ← →",
+    "fineOn": "0.25× Halus",
+    "stdOn": "1× Std",
+    "lockIn": "Kunci",
+    "nextTask": "Lanjut",
+    "viewResults": "Laporan",
+    "nextPractice": "Baru",
+    "tierPerfect": "Tepat",
+    "tierGreat": "Tajam",
+    "tierGood": "Baik",
+    "tierOff": "Meleset",
+    "dailyDoneTitle": "Laporan harian",
+    "scoreLabel": "Presisi",
+    "streakLabel": "Beruntun",
+    "daysUnit": "h",
+    "curveTitle": "Kurva 30 hari",
+    "curveEmpty": "Main lebih banyak hari untuk melihat kurva.",
+    "copySummary": "Salin",
+    "downloadPoster": "Poster PNG",
+    "goPractice": "Latihan",
+    "copiedToast": "Disalin",
+    "sharedToast": "Dibagikan",
+    "posterSaved": "PNG tersimpan",
+    "copyFailed": "Gagal menyalin",
+    "practiceStat": "Latihan",
+    "prefsTitle": "Preferensi",
+    "prefSound": "Suara klik dial",
+    "prefHaptic": "Getaran haptik",
+    "prefFine": "Mulai di mode 0.25×",
+    "resetData": "Reset data lokal",
+    "resetConfirm": "Ketuk lagi untuk konfirmasi",
+    "resetDone": "Data dihapus",
+    "undo": "Urungkan",
+    "guideHowLead": "5 tantangan harian:",
+    "guideHowBody": "Ukur pusat, horison, jarak, kerning, dan keseimbangan dalam px dan derajat.",
+    "guideDialLead": "Dial teredam:",
+    "guideDialBody": "Atur dari bawah tanpa menutupi gambar. Gunakan 0.25× untuk ketelitian tinggi.",
+    "guideModesLead": "Harian & Latihan:",
+    "guideModesBody": "Soal harian sama untuk semua; latihan bebas tidak mengubah rekor beruntun.",
+    "guidePrivacyLead": "Hanya lokal:",
+    "guidePrivacyBody": "Data tersimpan di browser dan berjalan offline.",
+    "moreApps": "Aplikasi lain dari TaiOne",
+    "errorTitle": "Kesalahan tak terduga",
+    "errorReload": "Muat ulang",
+    "errorReset": "Reset"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Align Dial",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở bản cũ ở tab mới hoặc tải tệp HTML.",
+    "openPast": "Mở",
+    "savePast": "Tải",
+    "pastAll": "Hiện tất cả",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có bản cũ.",
+    "pastUnavailable": "Kết nối mạng và mở lại.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Trợ giúp",
+    "close": "Đóng",
+    "installApple": "Trong Safari: Chia sẻ → Thêm vào Màn hình chính.",
+    "installAndroid": "Trong Chrome: ⋮ → Cài đặt hoặc Thêm vào màn hình chính.",
+    "download": "Tải HTML ngoại tuyến",
+    "browserUpdates": "Trình duyệt tự kiểm tra cập nhật khi mở.",
+    "updates": "Trên ứng dụng đã cài, nhấn “Kiểm tra cập nhật”.",
+    "downloadHelp": "Lưu bản này thành tệp HTML ngoại tuyến.",
+    "fixedVersion": "Tệp HTML này không tự cập nhật.",
+    "author": "TaiOne nghe giống Đài Loan.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Đã mới nhất.",
+    "updated": "Đã lưu bản cập nhật.",
+    "updateFailed": "Cập nhật thất bại.",
+    "modeDaily": "Hằng ngày",
+    "modePractice": "Luyện tập",
+    "share": "Chia sẻ",
+    "taskCenter": "Tâm",
+    "taskHorizon": "Đường chân trời",
+    "taskSpacing": "Khoảng cách",
+    "taskKerning": "Kerning",
+    "taskBalance": "Cân bằng",
+    "filterAll": "Tất cả",
+    "dialHint": "Kéo vòng xoay hoặc bấm ← →",
+    "fineOn": "0.25× Mịn",
+    "stdOn": "1× Chuẩn",
+    "lockIn": "Chốt",
+    "nextTask": "Tiếp",
+    "viewResults": "Báo cáo",
+    "nextPractice": "Bài mới",
+    "tierPerfect": "Tuyệt đối",
+    "tierGreat": "Sắc nét",
+    "tierGood": "Tốt",
+    "tierOff": "Lệch",
+    "dailyDoneTitle": "Báo cáo ngày",
+    "scoreLabel": "Độ chuẩn",
+    "streakLabel": "Chuỗi",
+    "daysUnit": "ng",
+    "curveTitle": "Đường cong 30 ngày",
+    "curveEmpty": "Chơi thêm ngày để xem biểu đồ.",
+    "copySummary": "Sao chép",
+    "downloadPoster": "Áp phích PNG",
+    "goPractice": "Luyện tập",
+    "copiedToast": "Đã sao chép",
+    "sharedToast": "Đã chia sẻ",
+    "posterSaved": "Đã lưu PNG",
+    "copyFailed": "Không thể sao chép",
+    "practiceStat": "Lượt tập",
+    "prefsTitle": "Tùy chọn",
+    "prefSound": "Âm bấm vòng xoay",
+    "prefHaptic": "Rung phản hồi",
+    "prefFine": "Bắt đầu ở chế độ 0.25×",
+    "resetData": "Đặt lại dữ liệu cục bộ",
+    "resetConfirm": "Chạm lần nữa để xác nhận",
+    "resetDone": "Đã xóa dữ liệu",
+    "undo": "Hoàn tác",
+    "guideHowLead": "5 thử thách mỗi ngày:",
+    "guideHowBody": "Căn tâm, chân trời, khoảng cách, kerning và cân bằng theo px và độ.",
+    "guideDialLead": "Vòng xoay giảm chấn:",
+    "guideDialBody": "Kéo ở nửa dưới mà không che hình. Dùng 0.25× để tinh chỉnh.",
+    "guideModesLead": "Hằng ngày & Luyện tập:",
+    "guideModesBody": "Đề ngày giống nhau; luyện tập không ảnh hưởng chuỗi ngày.",
+    "guidePrivacyLead": "Chỉ lưu cục bộ:",
+    "guidePrivacyBody": "Dữ liệu nằm trong trình duyệt và chạy ngoại tuyến.",
+    "moreApps": "Ứng dụng khác của TaiOne",
+    "errorTitle": "Lỗi ngoài ý muốn",
+    "errorReload": "Tải lại",
+    "errorReset": "Đặt lại"
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "Align Dial ทดสอบสายตาแม่นยำ",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าในแท็บใหม่หรือดาวน์โหลดไฟล์ HTML",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทั้งหมด",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันก่อนหน้า",
+    "pastUnavailable": "เชื่อมต่ออินเทอร์เน็ตแล้วเปิดใหม่",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "ช่วยเหลือ",
+    "close": "ปิด",
+    "installApple": "ใน Safari: แชร์ → เพิ่มไปยังหน้าจอโฮม",
+    "installAndroid": "ใน Chrome: ⋮ → ติดตั้งหรือเพิ่มลงหน้าจอหลัก",
+    "download": "ดาวน์โหลด HTML ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์ตรวจอัปเดตอัตโนมัติเมื่อเปิด",
+    "updates": "ในแอปที่ติดตั้ง กด “ตรวจอัปเดต” เท่านั้น",
+    "downloadHelp": "บันทึกเวอร์ชันนี้เป็นไฟล์ HTML ออฟไลน์",
+    "fixedVersion": "ไฟล์ HTML นี้ไม่อัปเดตเองแม้ต่อเน็ต",
+    "author": "TaiOne ออกเสียงคล้ายไต้หวัน",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจอัปเดต",
+    "checking": "กำลังตรวจ…",
+    "latest": "เป็นเวอร์ชันล่าสุดแล้ว",
+    "updated": "บันทึกอัปเดตแล้ว",
+    "updateFailed": "อัปเดตไม่สำเร็จ",
+    "modeDaily": "รายวัน",
+    "modePractice": "ฝึกซ้อม",
+    "share": "แชร์",
+    "taskCenter": "จุดศูนย์กลาง",
+    "taskHorizon": "เส้นขอบฟ้า",
+    "taskSpacing": "ระยะห่าง",
+    "taskKerning": "เคอร์นิง",
+    "taskBalance": "สมดุล",
+    "filterAll": "ทั้งหมด",
+    "dialHint": "ลากวงล้อด้านล่างหรือกด ← →",
+    "fineOn": "0.25× ละเอียด",
+    "stdOn": "1× มาตรฐาน",
+    "lockIn": "ล็อกคำตอบ",
+    "nextTask": "ถัดไป",
+    "viewResults": "รายงาน",
+    "nextPractice": "ข้อใหม่",
+    "tierPerfect": "เป๊ะ",
+    "tierGreat": "แม่น",
+    "tierGood": "ดี",
+    "tierOff": "คลาด",
+    "dailyDoneTitle": "รายงานประจำวัน",
+    "scoreLabel": "ความแม่นยำ",
+    "streakLabel": "ต่อเนื่อง",
+    "daysUnit": "วัน",
+    "curveTitle": "กราฟ 30 วัน",
+    "curveEmpty": "เล่นเพิ่มอีกวันเพื่อแสดงกราฟ",
+    "copySummary": "คัดลอก",
+    "downloadPoster": "โปสเตอร์ PNG",
+    "goPractice": "ฝึกซ้อม",
+    "copiedToast": "คัดลอกแล้ว",
+    "sharedToast": "แชร์แล้ว",
+    "posterSaved": "บันทึก PNG แล้ว",
+    "copyFailed": "คัดลอกไม่สำเร็จ",
+    "practiceStat": "จำนวนฝึก",
+    "prefsTitle": "การตั้งค่า",
+    "prefSound": "เสียงคลิกวงล้อ",
+    "prefHaptic": "แรงสั่นตอบสนอง",
+    "prefFine": "เริ่มด้วยโหมด 0.25×",
+    "resetData": "รีเซ็ตข้อมูลในเครื่อง",
+    "resetConfirm": "แตะอีกครั้งเพื่อยืนยัน",
+    "resetDone": "ล้างข้อมูลแล้ว",
+    "undo": "เลิกทำ",
+    "guideHowLead": "ภารกิจวันละ 5 ข้อ:",
+    "guideHowBody": "จัดจุดกลาง ขอบฟ้า ระยะห่าง เคอร์นิง และสมดุล วัดเป็น px และองศา",
+    "guideDialLead": "วงล้อหน่วง:",
+    "guideDialBody": "หมุนด้านล่างโดยไม่บังภาพ ใช้ 0.25× เพื่อปรับละเอียด",
+    "guideModesLead": "รายวันและฝึกซ้อม:",
+    "guideModesBody": "โจทย์รายวันเหมือนกันทุกคน ฝึกซ้อมไม่กระทบสถิติต่อเนื่อง",
+    "guidePrivacyLead": "เก็บในเครื่องเท่านั้น:",
+    "guidePrivacyBody": "ข้อมูลอยู่ในเบราว์เซอร์ ใช้งานออฟไลน์ได้",
+    "moreApps": "แอปอื่นของ TaiOne",
+    "errorTitle": "เกิดข้อผิดพลาด",
+    "errorReload": "โหลดใหม่",
+    "errorReset": "รีเซ็ต"
+  }
+};
+
+function matchLanguage(tag) {
+  if (typeof tag !== 'string' || !tag.trim()) return undefined;
+  const [base, ...parts] = tag.trim().toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+  return undefined;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const STORAGE_KEY = 'align-dial:state:v1';
+  const SCHEMA_VERSION = 1;
+  const DAILY_COUNT = 5;
+  const MAX_DAYS_KEPT = 120;
+  const TASK_TYPES = ['center', 'horizon', 'spacing', 'kerning', 'balance'];
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const RELEASE_CODE = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  const VERSION_LABEL = RELEASE_CODE + ' · Beta';
+  const SHARE_URL = 'https://peterkuo.github.io/align-dial/';
+
+  // ---------- Utilities ----------
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function localDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function shiftDateKey(key, deltaDays) {
+    const [y, m, d] = key.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + deltaDays);
+    return localDateKey(dt);
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+    return node;
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  }
+
+  function formatSigned(val, unit, decimals) {
+    const fixed = Math.abs(val).toFixed(decimals);
+    const clean = Number(fixed) === 0 ? fixed : (val > 0 ? '+' : '−') + fixed;
+    return unit === '°' ? `${clean}°` : `${clean} ${unit}`;
+  }
+
+  function scoreForError(absErr, unit) {
+    const scale = unit === '°' ? 2.2 : 14;
+    const raw = 100 * Math.exp(-Math.pow(absErr / scale, 1.35));
+    return Math.round(clamp(raw, 0, 100));
+  }
+
+  function tierForScore(score) {
+    if (score >= 95) return { key: 'tierPerfect', cls: 'ok', pip: 'great' };
+    if (score >= 82) return { key: 'tierGreat', cls: 'ok', pip: 'done' };
+    if (score >= 60) return { key: 'tierGood', cls: 'warn', pip: 'done' };
+    return { key: 'tierOff', cls: 'off', pip: 'off' };
+  }
+
+  function taskLabelKey(type) {
+    if (type === 'center') return 'taskCenter';
+    if (type === 'horizon') return 'taskHorizon';
+    if (type === 'spacing') return 'taskSpacing';
+    if (type === 'kerning') return 'taskKerning';
+    return 'taskBalance';
+  }
+
+  // ---------- Safe Persistence ----------
+  function defaultState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      lang: null,
+      prefs: { sound: false, haptic: false, fine: false },
+      daily: {},
+      practice: { count: 0, sumScore: 0, best: 0, lastType: 'all' }
+    };
+  }
+
+  function sanitizeDailyEntry(entry, dateKey) {
+    if (!entry || typeof entry !== 'object' || !Array.isArray(entry.items)) return null;
+    const items = [];
+    for (const item of entry.items.slice(0, DAILY_COUNT)) {
+      if (!item || typeof item !== 'object') continue;
+      if (!TASK_TYPES.includes(item.type)) continue;
+      const err = Number(item.error);
+      const score = Number(item.score);
+      const lockedValue = Number(item.lockedValue);
+      const unit = item.type === 'horizon' ? '°' : 'px';
+      if (!Number.isFinite(err) || !Number.isFinite(score) || !Number.isFinite(lockedValue)) continue;
+      items.push({
+        type: item.type,
+        error: err,
+        unit,
+        score: Math.round(clamp(score, 0, 100)),
+        lockedValue
+      });
+    }
+    if (!items.length) return null;
+    const avg = items.reduce((s, it) => s + it.score, 0) / items.length;
+    return {
+      seed: typeof entry.seed === 'string' ? entry.seed : dateKey,
+      items,
+      avgScore: Number(avg.toFixed(1)),
+      completedAt: items.length === DAILY_COUNT && typeof entry.completedAt === 'string' ? entry.completedAt : null
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaultState();
+      const base = defaultState();
+      if (typeof parsed.lang === 'string' && Object.prototype.hasOwnProperty.call(messages, parsed.lang)) {
+        base.lang = parsed.lang;
+      }
+      if (parsed.prefs && typeof parsed.prefs === 'object') {
+        base.prefs.sound = Boolean(parsed.prefs.sound);
+        base.prefs.haptic = Boolean(parsed.prefs.haptic);
+        base.prefs.fine = Boolean(parsed.prefs.fine);
+      }
+      if (parsed.daily && typeof parsed.daily === 'object') {
+        const keys = Object.keys(parsed.daily)
+          .filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k))
+          .sort()
+          .slice(-MAX_DAYS_KEPT);
+        for (const k of keys) {
+          const clean = sanitizeDailyEntry(parsed.daily[k], k);
+          if (clean) base.daily[k] = clean;
+        }
+      }
+      if (parsed.practice && typeof parsed.practice === 'object') {
+        const c = Number(parsed.practice.count);
+        const s = Number(parsed.practice.sumScore);
+        const b = Number(parsed.practice.best);
+        base.practice.count = Number.isFinite(c) && c >= 0 ? Math.floor(c) : 0;
+        base.practice.sumScore = Number.isFinite(s) && s >= 0 ? s : 0;
+        base.practice.best = Number.isFinite(b) && b >= 0 && b <= 100 ? Math.round(b) : 0;
+        if (parsed.practice.lastType === 'all' || TASK_TYPES.includes(parsed.practice.lastType)) {
+          base.practice.lastType = parsed.practice.lastType;
+        }
+      }
+      return base;
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      const dailyKeys = Object.keys(state.daily).sort();
+      while (dailyKeys.length > MAX_DAYS_KEPT) {
+        delete state.daily[dailyKeys.shift()];
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Storage unavailable (private mode or quota exceeded); continue in memory.
+    }
+  }
+
+  function clearStorage() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore restricted storage.
+    }
+  }
+
+  // ---------- Vector Geometric Typography for Optical Kerning ----------
+  // Each glyph is defined in height 60 (y: 0..60) using crisp stroke primitives so
+  // appearance and equal-white-area optical profiles are 100% deterministic across OSes.
+  const GLYPH_H = 60;
+  const SW = 7.4;
+
+  const GLYPHS = {
+    A: {
+      w: 44,
+      segs: [[22, 0, 0, 60], [22, 0, 44, 60], [8, 40, 36, 40]]
+    },
+    V: {
+      w: 44,
+      segs: [[0, 0, 22, 60], [44, 0, 22, 60]]
+    },
+    T: {
+      w: 42,
+      segs: [[0, 3.7, 42, 3.7], [21, 3.7, 21, 60]]
+    },
+    L: {
+      w: 36,
+      segs: [[4.5, 0, 4.5, 56.3], [0.8, 56.3, 36, 56.3]]
+    },
+    H: {
+      w: 40,
+      segs: [[4.5, 0, 4.5, 60], [35.5, 0, 35.5, 60], [4.5, 30, 35.5, 30]]
+    },
+    I: {
+      w: 14,
+      segs: [[7, 0, 7, 60]]
+    },
+    O: {
+      w: 46,
+      ellipse: { cx: 23, cy: 30, rx: 19.2, ry: 26.2 }
+    },
+    N: {
+      w: 42,
+      segs: [[4.5, 0, 4.5, 60], [37.5, 0, 37.5, 60], [4.5, 4, 37.5, 56]]
+    },
+    E: {
+      w: 36,
+      segs: [[4.5, 0, 4.5, 60], [1, 3.7, 35, 3.7], [4.5, 30, 30, 30], [1, 56.3, 36, 56.3]]
+    }
+  };
+
+  function glyphMeanEdges(key) {
+    const g = GLYPHS[key];
+    const slices = 12;
+    let sumL = 0;
+    let sumR = 0;
+    for (let i = 0; i < slices; i++) {
+      const y = ((i + 0.5) / slices) * GLYPH_H;
+      let minX = g.w;
+      let maxX = 0;
+      if (g.ellipse) {
+        const dy = (y - g.ellipse.cy) / g.ellipse.ry;
+        if (Math.abs(dy) <= 1) {
+          const span = g.ellipse.rx * Math.sqrt(Math.max(0, 1 - dy * dy));
+          minX = Math.max(0, g.ellipse.cx - span - SW / 2);
+          maxX = Math.min(g.w, g.ellipse.cx + span + SW / 2);
+        }
+      } else {
+        for (const [x1, y1, x2, y2] of g.segs) {
+          const loY = Math.min(y1, y2) - SW / 2;
+          const hiY = Math.max(y1, y2) + SW / 2;
+          if (y < loY || y > hiY) continue;
+          if (Math.abs(y2 - y1) < 0.01) {
+            minX = Math.min(minX, Math.min(x1, x2));
+            maxX = Math.max(maxX, Math.max(x1, x2));
+          } else {
+            const t = clamp((y - y1) / (y2 - y1), 0, 1);
+            const cx = x1 + (x2 - x1) * t;
+            minX = Math.min(minX, cx - SW / 2);
+            maxX = Math.max(maxX, cx + SW / 2);
+          }
+        }
+      }
+      sumL += clamp(minX, 0, g.w);
+      sumR += clamp(maxX, 0, g.w);
+    }
+    return { l: sumL / slices, r: sumR / slices };
+  }
+
+  const GLYPH_EDGES = {};
+  for (const k of Object.keys(GLYPHS)) GLYPH_EDGES[k] = glyphMeanEdges(k);
+
+  const KERNING_TRIADS = [
+    ['A', 'V', 'O'], ['T', 'O', 'A'], ['L', 'O', 'T'], ['V', 'A', 'L'],
+    ['A', 'T', 'H'], ['T', 'I', 'L'], ['N', 'O', 'V'], ['L', 'I', 'A'],
+    ['A', 'O', 'T'], ['H', 'O', 'L'], ['T', 'A', 'V'], ['E', 'O', 'L']
+  ];
+
+  function renderGlyph(key, x, y, color = '#1e1d1b') {
+    const g = GLYPHS[key];
+    const grp = svgEl('g', { transform: `translate(${x.toFixed(2)}, ${y.toFixed(2)})` });
+    if (g.ellipse) {
+      grp.appendChild(svgEl('ellipse', {
+        cx: g.ellipse.cx, cy: g.ellipse.cy,
+        rx: g.ellipse.rx, ry: g.ellipse.ry,
+        fill: 'none', stroke: color, 'stroke-width': SW
+      }));
+    } else {
+      for (const [x1, y1, x2, y2] of g.segs) {
+        grp.appendChild(svgEl('line', {
+          x1, y1, x2, y2,
+          stroke: color, 'stroke-width': SW,
+          'stroke-linecap': 'butt'
+        }));
+      }
+    }
+    return grp;
+  }
+
+  // ---------- Task Generator ----------
+  function nonZeroOffset(rng, minMag, maxMag) {
+    const sign = rng() < 0.5 ? -1 : 1;
+    return sign * (minMag + rng() * (maxMag - minMag));
+  }
+
+  function createTask(type, rng) {
+    if (type === 'center') {
+      const angles = [0, 90, 30, -30, 45, -45];
+      const deg = angles[Math.floor(rng() * angles.length)];
+      const rad = (deg * Math.PI) / 180;
+      const radius = 64 + Math.round(rng() * 14);
+      const startOffset = Number(nonZeroOffset(rng, 8, 21).toFixed(2));
+      return {
+        type, unit: 'px', decimals: 1, min: -34, max: 34, step: 0.5, fineStep: 0.1,
+        pxPerUnit: 4.4, startOffset, rad, radius, cx: 160, cy: 120
+      };
+    }
+    if (type === 'horizon') {
+      const startOffset = Number(nonZeroOffset(rng, 2.2, 6.4).toFixed(2));
+      const monolithSide = rng() < 0.5 ? -1 : 1;
+      const blockW = 28 + Math.round(rng() * 18);
+      const blockH = 22 + Math.round(rng() * 20);
+      const sunX = -monolithSide * (36 + Math.round(rng() * 28));
+      return {
+        type, unit: '°', decimals: 2, min: -10, max: 10, step: 0.1, fineStep: 0.05,
+        pxPerUnit: 18, startOffset, cx: 160, cy: 132,
+        barHalf: 92, monolithX: monolithSide * (18 + Math.round(rng() * 22)),
+        blockW, blockH, sunX, sunR: 9 + Math.round(rng() * 4)
+      };
+    }
+    if (type === 'spacing') {
+      const span = 166 + Math.round(rng() * 52);
+      const shift = Math.round((rng() - 0.5) * 18);
+      const xA = 160 - span / 2 + shift;
+      const xC = 160 + span / 2 + shift;
+      const startOffset = Number(nonZeroOffset(rng, 9, 24).toFixed(2));
+      const styleVariant = rng() < 0.5 ? 'dots' : 'bars';
+      return {
+        type, unit: 'px', decimals: 1, min: -36, max: 36, step: 0.5, fineStep: 0.1,
+        pxPerUnit: 4.2, startOffset, xA, xC, cy: 120, styleVariant
+      };
+    }
+    if (type === 'kerning') {
+      const triad = KERNING_TRIADS[Math.floor(rng() * KERNING_TRIADS.length)];
+      const [kL, kM, kR] = triad;
+      const gap = 18 + Math.round(rng() * 10);
+      const totalW = GLYPHS[kL].w + GLYPHS[kM].w + GLYPHS[kR].w + gap * 2;
+      const xShift = Math.round((rng() - 0.5) * 14);
+      const xL = 160 - totalW / 2 + xShift;
+      const xR = xL + totalW - GLYPHS[kR].w;
+      const eL = GLYPH_EDGES[kL];
+      const eM = GLYPH_EDGES[kM];
+      const eR = GLYPH_EDGES[kR];
+      // Solve gap(L,M) === gap(M,R) using mean optical edge profiles
+      const targetXM = (xL + eL.r + xR + eR.l - eM.l - eM.r) / 2;
+      const startOffset = Number(nonZeroOffset(rng, 8, 19).toFixed(2));
+      return {
+        type, unit: 'px', decimals: 1, min: -32, max: 32, step: 0.5, fineStep: 0.1,
+        pxPerUnit: 4.4, startOffset, triad, xL, xR, targetXM, yTop: 90
+      };
+    }
+    // balance: torque equilibrium of two distinct solid masses on a flat beam
+    const leftMass = 14 + Math.round(rng() * 16);  // radius or side weight
+    const ratio = 1.45 + rng() * 0.95;
+    const flip = rng() < 0.5;
+    const w1 = flip ? Math.round(leftMass * ratio) : leftMass;
+    const w2 = flip ? leftMass : Math.round(leftMass * ratio);
+    const x1 = 76 + Math.round(rng() * 24);
+    const x2 = 244 - Math.round(rng() * 24);
+    const area1 = w1 * w1;
+    const area2 = w2 * w2;
+    const targetFulcrum = (area1 * x1 + area2 * x2) / (area1 + area2);
+    const startOffset = Number(nonZeroOffset(rng, 10, 26).toFixed(2));
+    return {
+      type: 'balance', unit: 'px', decimals: 1, min: -38, max: 38, step: 0.5, fineStep: 0.1,
+      pxPerUnit: 4.0, startOffset, x1, x2, w1, w2, targetFulcrum, beamY: 136,
+      leftIsCircle: flip, rightIsCircle: !flip
+    };
+  }
+
+  function generateDailyTasks(dateKey) {
+    const rng = mulberry32(hashSeed('align-dial:' + dateKey));
+    const order = [...TASK_TYPES];
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order.map(type => createTask(type, rng));
+  }
+
+  // ---------- Audio & Haptic Detents (user gesture only, zero silent loops) ----------
+  let audioCtx = null;
+  let lastDetentBucket = 0;
+
+  function triggerDetent(value, step) {
+    const bucket = Math.round(value / (step * 2));
+    if (bucket === lastDetentBucket) return;
+    lastDetentBucket = bucket;
+    if (state.prefs.haptic && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(3); } catch { /* ignore */ }
+    }
+    if (state.prefs.sound) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1150, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.008);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.014);
+      } catch { /* ignore audio errors */ }
+    }
+  }
+
+  // ---------- DOM Refs ----------
+  const el = {
+    version: document.getElementById('version'),
+    langSelect: document.getElementById('language'),
+    helpBtn: document.getElementById('help'),
+    helpDialog: document.getElementById('helpDialog'),
+    modeDailyBtn: document.getElementById('modeDailyBtn'),
+    modePracticeBtn: document.getElementById('modePracticeBtn'),
+    progressPips: document.getElementById('progressPips'),
+    shareBtn: document.getElementById('shareBtn'),
+    playView: document.getElementById('playView'),
+    resultsView: document.getElementById('resultsView'),
+    practiceFilters: document.getElementById('practiceFilters'),
+    taskCounter: document.getElementById('taskCounter'),
+    taskTitle: document.getElementById('taskTitle'),
+    stageReadout: document.getElementById('stageReadout'),
+    stageSvg: document.getElementById('stageSvg'),
+    feedbackStrip: document.getElementById('feedbackStrip'),
+    feedbackTier: document.getElementById('feedbackTier'),
+    feedbackError: document.getElementById('feedbackError'),
+    feedbackScore: document.getElementById('feedbackScore'),
+    fineBtn: document.getElementById('fineBtn'),
+    nudgeLeft: document.getElementById('nudgeLeft'),
+    nudgeRight: document.getElementById('nudgeRight'),
+    dialTrack: document.getElementById('dialTrack'),
+    dialScale: document.getElementById('dialScale'),
+    actionBtn: document.getElementById('actionBtn'),
+    resultsDate: document.getElementById('resultsDate'),
+    resultsAvg: document.getElementById('resultsAvg'),
+    resultsStreak: document.getElementById('resultsStreak'),
+    breakdownList: document.getElementById('breakdownList'),
+    curveStats: document.getElementById('curveStats'),
+    curveWrap: document.getElementById('curveWrap'),
+    posterCanvas: document.getElementById('posterCanvas'),
+    copySummaryBtn: document.getElementById('copySummaryBtn'),
+    shareResultBtn: document.getElementById('shareResultBtn'),
+    downloadPosterBtn: document.getElementById('downloadPosterBtn'),
+    goPracticeBtn: document.getElementById('goPracticeBtn'),
+    toast: document.getElementById('toast'),
+    errorBanner: document.getElementById('errorBanner'),
+    errorReloadBtn: document.getElementById('errorReloadBtn'),
+    errorResetBtn: document.getElementById('errorResetBtn'),
+    prefSound: document.getElementById('prefSound'),
+    prefHaptic: document.getElementById('prefHaptic'),
+    prefFine: document.getElementById('prefFine'),
+    resetDataBtn: document.getElementById('resetDataBtn'),
+    undoResetBtn: document.getElementById('undoResetBtn')
+  };
+
+  // ---------- App State ----------
+  const state = loadState();
+  let todayKey = localDateKey();
+  let dailyTasks = generateDailyTasks(todayKey);
+  let mode = 'daily'; // 'daily' | 'practice'
+  let practiceFilter = state.practice.lastType || 'all';
+  let currentTask = null;
+  let currentTaskIndex = 0;
+  let dialValue = 0;
+  let revealed = false;
+  let lastResult = null;
+  let fineMode = Boolean(state.prefs.fine);
+  let undoSnapshot = null;
+  let resetArmedTimer = null;
+  let toastTimer = null;
+
+  // Inertia physics state
+  let inertiaRaf = 0;
+  let dialScaleGroup = null;
+  let dragging = false;
+  let activePointerId = null;
+  let lastPointerX = 0;
+  let lastPointerTime = 0;
+  let velocity = 0; // units per ms
+
+  function currentLang() {
+    const lang = document.documentElement.lang;
+    return Object.prototype.hasOwnProperty.call(messages, lang) ? lang : 'en';
+  }
+
+  function t(key) {
+    const pack = messages[currentLang()] || messages.en;
+    return pack[key] || messages.en[key] || key;
+  }
+
+  function syncInRoundFlag() {
+    const entry = state.daily[todayKey];
+    window.__alignDialInRound = mode === 'daily' && Boolean(entry && entry.items.length < DAILY_COUNT);
+  }
+
+  // ---------- Localization ----------
+  function populateLanguages() {
+    el.langSelect.replaceChildren();
+    const autoOpt = document.createElement('option');
+    autoOpt.value = '';
+    autoOpt.textContent = t('auto');
+    el.langSelect.appendChild(autoOpt);
+    for (const [code, pack] of Object.entries(messages)) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = pack.name;
+      el.langSelect.appendChild(opt);
+    }
+    el.langSelect.value = state.lang || '';
+  }
+
+  function resolveInitialLang() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const urlLang = matchLanguage(params.get('lang') || '');
+      if (urlLang) return urlLang;
+    } catch { /* ignore */ }
+    if (state.lang) return state.lang;
+    const langs = Array.isArray(navigator.languages) ? navigator.languages : [];
+    return detectLanguage(langs, navigator.language || 'en');
+  }
+
+  function applyLanguage(lang) {
+    const resolved = Object.prototype.hasOwnProperty.call(messages, lang) ? lang : 'en';
+    document.documentElement.lang = resolved;
+    document.documentElement.dir = resolved === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('appTitle');
+    el.version.textContent = VERSION_LABEL;
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (key) node.textContent = t(key);
+    }
+    el.langSelect.setAttribute('aria-label', t('language'));
+    el.helpBtn.setAttribute('aria-label', t('help'));
+    el.shareBtn.setAttribute('aria-label', t('share'));
+    const autoOpt = el.langSelect.querySelector('option[value=""]');
+    if (autoOpt) autoOpt.textContent = t('auto');
+    updateFineButton();
+    updatePlayChrome();
+    if (!el.resultsView.hidden) renderResults();
+  }
+
+  // ---------- Toast ----------
+  function showToast(message) {
+    clearTimeout(toastTimer);
+    el.toast.textContent = message;
+    el.toast.hidden = false;
+    toastTimer = setTimeout(() => {
+      el.toast.hidden = true;
+    }, 1800);
+  }
+
+  // ---------- Build Vernier Dial Scale ----------
+  function buildDialScale() {
+    el.dialScale.replaceChildren();
+    // Subtle center baseline rule
+    el.dialScale.appendChild(svgEl('line', {
+      x1: 0, y1: 50, x2: 600, y2: 50,
+      stroke: '#c9c4b8', 'stroke-width': 1
+    }));
+    const grp = svgEl('g');
+    const stepPx = 10;
+    for (let i = -80; i <= 80; i++) {
+      const x = 300 + i * stepPx;
+      const isMajor = i % 10 === 0;
+      const isMid = i % 5 === 0 && !isMajor;
+      const h = isMajor ? 26 : isMid ? 17 : 10;
+      grp.appendChild(svgEl('line', {
+        x1: x, y1: 49 - h, x2: x, y2: 49,
+        stroke: isMajor ? '#2c2a26' : isMid ? '#67635b' : '#a8a397',
+        'stroke-width': isMajor ? 1.8 : 1.1,
+        'stroke-linecap': 'round'
+      }));
+    }
+    el.dialScale.appendChild(grp);
+    dialScaleGroup = grp;
+  }
+
+  function updateDialVisual() {
+    if (!dialScaleGroup || !currentTask) return;
+    const rawShift = -dialValue * currentTask.pxPerUnit * 1.45;
+    // Modulo 100px keeps the infinite vernier drum seamlessly textured across all ranges
+    const wrapped = ((rawShift % 100) + 100) % 100 - 50;
+    dialScaleGroup.setAttribute('transform', `translate(${wrapped.toFixed(2)}, 0)`);
+    el.dialTrack.setAttribute('aria-valuemin', String(currentTask.min));
+    el.dialTrack.setAttribute('aria-valuemax', String(currentTask.max));
+    el.dialTrack.setAttribute('aria-valuenow', dialValue.toFixed(currentTask.decimals));
+  }
+
+  // ---------- Stage Rendering ----------
+  function renderStage() {
+    const task = currentTask;
+    if (!task) return;
+    el.stageSvg.replaceChildren();
+    const error = task.startOffset + dialValue;
+
+    // Quiet paper registration border ticks at far corners (do not spoil center)
+    const cornerLen = 7;
+    const corners = [
+      [14, 14, 1, 1], [306, 14, -1, 1],
+      [14, 226, 1, -1], [306, 226, -1, -1]
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      el.stageSvg.appendChild(svgEl('path', {
+        d: `M ${cx} ${cy + dy * cornerLen} L ${cx} ${cy} L ${cx + dx * cornerLen} ${cy}`,
+        fill: 'none', stroke: '#cbc6ba', 'stroke-width': 1
+      }));
+    }
+
+    if (task.type === 'center') {
+      const { cx, cy, radius, rad } = task;
+      // Outer reference ring
+      el.stageSvg.appendChild(svgEl('circle', {
+        cx, cy, r: radius, fill: 'none', stroke: '#1e1d1b', 'stroke-width': 1.8
+      }));
+      // Tiny outer compass marks outside ring (no internal crosshair)
+      for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        el.stageSvg.appendChild(svgEl('line', {
+          x1: cx + Math.cos(a) * (radius + 6),
+          y1: cy + Math.sin(a) * (radius + 6),
+          x2: cx + Math.cos(a) * (radius + 14),
+          y2: cy + Math.sin(a) * (radius + 14),
+          stroke: '#b6b1a5', 'stroke-width': 1.2
+        }));
+      }
+      if (revealed) {
+        // Subtle dashed axis + true center ring
+        el.stageSvg.appendChild(svgEl('line', {
+          x1: cx - Math.cos(rad) * radius, y1: cy - Math.sin(rad) * radius,
+          x2: cx + Math.cos(rad) * radius, y2: cy + Math.sin(rad) * radius,
+          stroke: '#c9c4b8', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+        }));
+        el.stageSvg.appendChild(svgEl('circle', {
+          cx, cy, r: 6.5, fill: 'none', stroke: '#266043', 'stroke-width': 1.8, 'stroke-dasharray': '2 2'
+        }));
+        el.stageSvg.appendChild(svgEl('circle', {
+          cx, cy, r: 1.8, fill: '#266043'
+        }));
+      }
+      const dx = cx + Math.cos(rad) * error;
+      const dy = cy + Math.sin(rad) * error;
+      if (revealed && Math.abs(error) > 0.5) {
+        el.stageSvg.appendChild(svgEl('line', {
+          x1: cx, y1: cy, x2: dx, y2: dy,
+          stroke: '#c44a39', 'stroke-width': 1.5
+        }));
+      }
+      el.stageSvg.appendChild(svgEl('circle', {
+        cx: dx, cy: dy, r: 5.5, fill: '#1e1d1b'
+      }));
+    } else if (task.type === 'horizon') {
+      const { cx, cy, barHalf, monolithX, blockW, blockH, sunX, sunR } = task;
+      if (revealed) {
+        el.stageSvg.appendChild(svgEl('line', {
+          x1: cx - barHalf - 22, y1: cy, x2: cx + barHalf + 22, y2: cy,
+          stroke: '#266043', 'stroke-width': 1.4, 'stroke-dasharray': '4 3'
+        }));
+      }
+      const grp = svgEl('g', {
+        transform: `rotate(${error.toFixed(3)} ${cx} ${cy})`
+      });
+      // Main datum horizon bar
+      grp.appendChild(svgEl('line', {
+        x1: cx - barHalf, y1: cy, x2: cx + barHalf, y2: cy,
+        stroke: '#1e1d1b', 'stroke-width': 2.6, 'stroke-linecap': 'round'
+      }));
+      // End caps
+      grp.appendChild(svgEl('line', {
+        x1: cx - barHalf, y1: cy - 5, x2: cx - barHalf, y2: cy + 5,
+        stroke: '#1e1d1b', 'stroke-width': 1.4
+      }));
+      grp.appendChild(svgEl('line', {
+        x1: cx + barHalf, y1: cy - 5, x2: cx + barHalf, y2: cy + 5,
+        stroke: '#1e1d1b', 'stroke-width': 1.4
+      }));
+      // Minimalist Swiss silhouette monolith + sun resting on the line
+      grp.appendChild(svgEl('rect', {
+        x: cx + monolithX - blockW / 2, y: cy - blockH,
+        width: blockW, height: blockH, rx: 1, fill: '#2c4a3e'
+      }));
+      grp.appendChild(svgEl('circle', {
+        cx: cx + sunX, cy: cy - sunR - 14, r: sunR,
+        fill: '#1e1d1b'
+      }));
+      el.stageSvg.appendChild(grp);
+    } else if (task.type === 'spacing') {
+      const { xA, xC, cy, styleVariant } = task;
+      const mid = (xA + xC) / 2;
+      const xB = mid + error;
+      // Top/bottom faint guide rule
+      el.stageSvg.appendChild(svgEl('line', {
+        x1: xA - 18, y1: cy + 44, x2: xC + 18, y2: cy + 44,
+        stroke: '#d4d0c5', 'stroke-width': 1
+      }));
+      if (revealed) {
+        // True midpoint tick
+        el.stageSvg.appendChild(svgEl('line', {
+          x1: mid, y1: cy - 42, x2: mid, y2: cy + 42,
+          stroke: '#266043', 'stroke-width': 1.5, 'stroke-dasharray': '3 3'
+        }));
+        if (Math.abs(error) > 0.5) {
+          el.stageSvg.appendChild(svgEl('line', {
+            x1: mid, y1: cy + 44, x2: xB, y2: cy + 44,
+            stroke: '#c44a39', 'stroke-width': 2
+          }));
+        }
+      }
+      if (styleVariant === 'dots') {
+        el.stageSvg.appendChild(svgEl('circle', { cx: xA, cy, r: 10.5, fill: '#1e1d1b' }));
+        el.stageSvg.appendChild(svgEl('circle', { cx: xB, cy, r: 10.5, fill: '#2c4a3e' }));
+        el.stageSvg.appendChild(svgEl('circle', { cx: xC, cy, r: 10.5, fill: '#1e1d1b' }));
+      } else {
+        el.stageSvg.appendChild(svgEl('rect', { x: xA - 2.5, y: cy - 28, width: 5, height: 56, rx: 1, fill: '#1e1d1b' }));
+        el.stageSvg.appendChild(svgEl('rect', { x: xB - 2.5, y: cy - 28, width: 5, height: 56, rx: 1, fill: '#2c4a3e' }));
+        el.stageSvg.appendChild(svgEl('rect', { x: xC - 2.5, y: cy - 28, width: 5, height: 56, rx: 1, fill: '#1e1d1b' }));
+      }
+    } else if (task.type === 'kerning') {
+      const { triad, xL, xR, targetXM, yTop } = task;
+      const [kL, kM, kR] = triad;
+      const xM = targetXM + error;
+      // Quiet typographic baseline
+      el.stageSvg.appendChild(svgEl('line', {
+        x1: 32, y1: yTop + GLYPH_H, x2: 288, y2: yTop + GLYPH_H,
+        stroke: '#d4d0c5', 'stroke-width': 1
+      }));
+      if (revealed) {
+        const ghost = renderGlyph(kM, targetXM, yTop, '#266043');
+        ghost.setAttribute('opacity', '0.35');
+        el.stageSvg.appendChild(ghost);
+      }
+      el.stageSvg.appendChild(renderGlyph(kL, xL, yTop, '#1e1d1b'));
+      el.stageSvg.appendChild(renderGlyph(kM, xM, yTop, '#2c4a3e'));
+      el.stageSvg.appendChild(renderGlyph(kR, xR, yTop, '#1e1d1b'));
+    } else if (task.type === 'balance') {
+      const { x1, x2, w1, w2, targetFulcrum, beamY, leftIsCircle, rightIsCircle } = task;
+      const fx = targetFulcrum + error;
+      // Masses sitting directly on the beam
+      if (leftIsCircle) {
+        el.stageSvg.appendChild(svgEl('circle', {
+          cx: x1, cy: beamY - w1 / 2 - 2, r: w1 / 2, fill: '#1e1d1b'
+        }));
+      } else {
+        el.stageSvg.appendChild(svgEl('rect', {
+          x: x1 - w1 / 2, y: beamY - w1 - 2, width: w1, height: w1, rx: 1.5, fill: '#1e1d1b'
+        }));
+      }
+      if (rightIsCircle) {
+        el.stageSvg.appendChild(svgEl('circle', {
+          cx: x2, cy: beamY - w2 / 2 - 2, r: w2 / 2, fill: '#1e1d1b'
+        }));
+      } else {
+        el.stageSvg.appendChild(svgEl('rect', {
+          x: x2 - w2 / 2, y: beamY - w2 - 2, width: w2, height: w2, rx: 1.5, fill: '#1e1d1b'
+        }));
+      }
+      // Thin architectural balance beam
+      el.stageSvg.appendChild(svgEl('line', {
+        x1: 42, y1: beamY, x2: 278, y2: beamY,
+        stroke: '#1e1d1b', 'stroke-width': 3.2, 'stroke-linecap': 'round'
+      }));
+      if (revealed) {
+        // True center-of-mass triangle in pine green
+        el.stageSvg.appendChild(svgEl('polygon', {
+          points: `${targetFulcrum},${beamY + 2} ${targetFulcrum - 8},${beamY + 20} ${targetFulcrum + 8},${beamY + 20}`,
+          fill: 'none', stroke: '#266043', 'stroke-width': 1.8, 'stroke-dasharray': '3 2'
+        }));
+        if (Math.abs(error) > 0.5) {
+          el.stageSvg.appendChild(svgEl('line', {
+            x1: targetFulcrum, y1: beamY + 28, x2: fx, y2: beamY + 28,
+            stroke: '#c44a39', 'stroke-width': 2
+          }));
+        }
+      }
+      // User's movable fulcrum triangle
+      el.stageSvg.appendChild(svgEl('polygon', {
+        points: `${fx},${beamY + 2} ${fx - 9},${beamY + 21} ${fx + 9},${beamY + 21}`,
+        fill: '#2c4a3e'
+      }));
+    }
+
+    updateDialVisual();
+  }
+
+  // ---------- Dial Value Manipulation ----------
+  function setDialValue(nextVal, notifyDetent = false) {
+    if (!currentTask || revealed) return;
+    const clamped = clamp(nextVal, currentTask.min, currentTask.max);
+    if (clamped === dialValue) return;
+    dialValue = clamped;
+    if (notifyDetent) triggerDetent(dialValue, fineMode ? currentTask.fineStep : currentTask.step);
+    renderStage();
+  }
+
+  function stopInertia() {
+    if (inertiaRaf) {
+      cancelAnimationFrame(inertiaRaf);
+      inertiaRaf = 0;
+    }
+    velocity = 0;
+  }
+
+  function stepDial(dir, multiplier = 1) {
+    if (!currentTask || revealed) return;
+    stopInertia();
+    const base = fineMode ? currentTask.fineStep : currentTask.step;
+    setDialValue(dialValue + dir * base * multiplier, true);
+  }
+
+  function startInertia() {
+    if (prefersReducedMotion() || Math.abs(velocity) < 0.002) {
+      velocity = 0;
+      return;
+    }
+    let last = performance.now();
+    const tick = now => {
+      if (dragging || revealed || !currentTask) {
+        inertiaRaf = 0;
+        return;
+      }
+      const dt = Math.min(48, now - last);
+      last = now;
+      const next = dialValue + velocity * dt;
+      if (next <= currentTask.min || next >= currentTask.max) {
+        setDialValue(next, false);
+        velocity = 0;
+        inertiaRaf = 0;
+        return;
+      }
+      setDialValue(next, true);
+      velocity *= Math.pow(0.0012, dt / 1000);
+      if (Math.abs(velocity) < 0.0018) {
+        velocity = 0;
+        inertiaRaf = 0;
+        return;
+      }
+      inertiaRaf = requestAnimationFrame(tick);
+    };
+    inertiaRaf = requestAnimationFrame(tick);
+  }
+
+  // ---------- Play Chrome & Progress Pips ----------
+  function updateFineButton() {
+    el.fineBtn.setAttribute('aria-pressed', String(fineMode));
+    el.fineBtn.textContent = fineMode ? t('fineOn') : t('stdOn');
+  }
+
+  function updatePips() {
+    el.progressPips.replaceChildren();
+    if (mode !== 'daily') {
+      const stat = document.createElement('span');
+      stat.className = 'num-tab';
+      stat.style.fontSize = '0.78rem';
+      stat.style.color = 'var(--ink-muted)';
+      const avg = state.practice.count ? Math.round(state.practice.sumScore / state.practice.count) : '—';
+      stat.textContent = `${t('practiceStat')} ${state.practice.count} · ${avg}`;
+      el.progressPips.appendChild(stat);
+      return;
+    }
+    const entry = state.daily[todayKey];
+    const items = entry ? entry.items : [];
+    for (let i = 0; i < DAILY_COUNT; i++) {
+      const pip = document.createElement('span');
+      pip.className = 'pip';
+      if (i < items.length) {
+        pip.classList.add(tierForScore(items[i].score).pip);
+      } else if (i === items.length && !revealed) {
+        pip.classList.add('current');
+      }
+      el.progressPips.appendChild(pip);
+    }
+  }
+
+  function updatePlayChrome() {
+    const isDaily = mode === 'daily';
+    el.modeDailyBtn.classList.toggle('active', isDaily);
+    el.modeDailyBtn.setAttribute('aria-selected', String(isDaily));
+    el.modePracticeBtn.classList.toggle('active', !isDaily);
+    el.modePracticeBtn.setAttribute('aria-selected', String(!isDaily));
+    el.practiceFilters.hidden = isDaily;
+
+    for (const chip of el.practiceFilters.querySelectorAll('.filter-chip')) {
+      chip.classList.toggle('active', chip.dataset.filter === practiceFilter);
+    }
+
+    if (currentTask) {
+      el.taskCounter.textContent = isDaily
+        ? `${String(currentTaskIndex + 1).padStart(2, '0')} / ${String(DAILY_COUNT).padStart(2, '0')}`
+        : `#${String(state.practice.count + (revealed ? 0 : 1)).padStart(2, '0')}`;
+      el.taskTitle.textContent = t(taskLabelKey(currentTask.type));
+      if (revealed && lastResult) {
+        el.stageReadout.textContent = formatSigned(lastResult.error, currentTask.unit, currentTask.decimals);
+      } else {
+        el.stageReadout.textContent = currentTask.unit === '°' ? '— °' : '— px';
+      }
+    }
+
+    el.dialTrack.classList.toggle('locked', revealed);
+    el.feedbackStrip.classList.toggle('revealed', revealed);
+    if (revealed && lastResult) {
+      const tier = tierForScore(lastResult.score);
+      el.feedbackTier.textContent = t(tier.key);
+      el.feedbackTier.className = 'tier-badge ' + tier.cls;
+      el.feedbackError.textContent = formatSigned(lastResult.error, currentTask.unit, currentTask.decimals);
+      el.feedbackScore.textContent = `${lastResult.score} / 100`;
+    } else {
+      el.feedbackTier.textContent = '';
+      el.feedbackTier.className = 'tier-badge';
+      el.feedbackError.textContent = '';
+      el.feedbackScore.textContent = '';
+    }
+
+    if (!revealed) {
+      el.actionBtn.textContent = t('lockIn');
+    } else if (!isDaily) {
+      el.actionBtn.textContent = t('nextPractice');
+    } else if (currentTaskIndex >= DAILY_COUNT - 1) {
+      el.actionBtn.textContent = t('viewResults');
+    } else {
+      el.actionBtn.textContent = t('nextTask');
+    }
+
+    updatePips();
+    syncInRoundFlag();
+  }
+
+  // ---------- Flow Actions ----------
+  function ensureTodayFresh() {
+    const nowKey = localDateKey();
+    if (nowKey !== todayKey) {
+      todayKey = nowKey;
+      dailyTasks = generateDailyTasks(todayKey);
+    }
+  }
+
+  function loadDailyQuestion() {
+    ensureTodayFresh();
+    const entry = state.daily[todayKey];
+    const done = entry ? entry.items.length : 0;
+    if (done >= DAILY_COUNT) {
+      el.playView.hidden = true;
+      el.resultsView.hidden = false;
+      renderResults();
+      updatePips();
+      syncInRoundFlag();
+      return;
+    }
+    el.resultsView.hidden = true;
+    el.playView.hidden = false;
+    stopInertia();
+    currentTaskIndex = done;
+    currentTask = dailyTasks[currentTaskIndex];
+    dialValue = 0;
+    revealed = false;
+    lastResult = null;
+    lastDetentBucket = 0;
+    updatePlayChrome();
+    renderStage();
+  }
+
+  function loadPracticeQuestion() {
+    el.resultsView.hidden = true;
+    el.playView.hidden = false;
+    stopInertia();
+    const chosenType = practiceFilter === 'all'
+      ? TASK_TYPES[Math.floor(Math.random() * TASK_TYPES.length)]
+      : practiceFilter;
+    currentTask = createTask(chosenType, Math.random);
+    dialValue = 0;
+    revealed = false;
+    lastResult = null;
+    lastDetentBucket = 0;
+    updatePlayChrome();
+    renderStage();
+  }
+
+  function lockIn() {
+    if (!currentTask || revealed) return;
+    stopInertia();
+    const error = Number((currentTask.startOffset + dialValue).toFixed(currentTask.decimals));
+    const score = scoreForError(Math.abs(error), currentTask.unit);
+    lastResult = { type: currentTask.type, error, unit: currentTask.unit, score, lockedValue: Number(dialValue.toFixed(2)) };
+    revealed = true;
+
+    if (mode === 'daily') {
+      ensureTodayFresh();
+      if (!state.daily[todayKey]) {
+        state.daily[todayKey] = { seed: todayKey, items: [], avgScore: 0, completedAt: null };
+      }
+      const entry = state.daily[todayKey];
+      if (entry.items.length < DAILY_COUNT) {
+        entry.items.push(lastResult);
+        entry.avgScore = Number((entry.items.reduce((s, it) => s + it.score, 0) / entry.items.length).toFixed(1));
+        if (entry.items.length === DAILY_COUNT) {
+          entry.completedAt = new Date().toISOString();
+        }
+        saveState();
+      }
+    } else {
+      state.practice.count += 1;
+      state.practice.sumScore += score;
+      if (score > state.practice.best) state.practice.best = score;
+      saveState();
+    }
+
+    updatePlayChrome();
+    renderStage();
+  }
+
+  function advance() {
+    if (!revealed) {
+      lockIn();
+      return;
+    }
+    if (mode === 'daily') {
+      loadDailyQuestion();
+    } else {
+      loadPracticeQuestion();
+    }
+  }
+
+  // ---------- Streak & 30-Day Sparkline ----------
+  function computeStreak() {
+    let streak = 0;
+    let cursor = todayKey;
+    // Allow streak to continue if yesterday was completed and today is still open
+    if (!state.daily[cursor]?.completedAt) {
+      const yKey = shiftDateKey(cursor, -1);
+      if (state.daily[yKey]?.completedAt) cursor = yKey;
+      else return 0;
+    }
+    while (state.daily[cursor]?.completedAt) {
+      streak += 1;
+      cursor = shiftDateKey(cursor, -1);
+    }
+    return streak;
+  }
+
+  function getLast30DaysSeries() {
+    const out = [];
+    for (let i = 29; i >= 0; i--) {
+      const key = shiftDateKey(todayKey, -i);
+      const entry = state.daily[key];
+      out.push({
+        key,
+        score: entry?.completedAt ? entry.avgScore : null
+      });
+    }
+    return out;
+  }
+
+  function renderCurveSvg(series) {
+    el.curveWrap.replaceChildren();
+    const played = series.filter(p => p.score !== null);
+    if (!played.length) {
+      const empty = document.createElement('span');
+      empty.className = 'curve-empty';
+      empty.textContent = t('curveEmpty');
+      el.curveWrap.appendChild(empty);
+      el.curveStats.textContent = '';
+      return;
+    }
+    const avg = (played.reduce((s, p) => s + p.score, 0) / played.length).toFixed(1);
+    const best = Math.max(...played.map(p => p.score)).toFixed(0);
+    el.curveStats.textContent = `${played.length}/30 · Avg ${avg} · Best ${best}`;
+
+    const W = 360;
+    const H = 82;
+    const padX = 12;
+    const padY = 12;
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '82', role: 'img', 'aria-label': t('curveTitle') });
+    // Target 90 hairline
+    const y90 = padY + (1 - 90 / 100) * (H - padY * 2);
+    svg.appendChild(svgEl('line', {
+      x1: padX, y1: y90, x2: W - padX, y2: y90,
+      stroke: '#c9c4b8', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+    }));
+    const pts = [];
+    series.forEach((p, i) => {
+      if (p.score === null) return;
+      const x = padX + (i / 29) * (W - padX * 2);
+      const y = padY + (1 - clamp(p.score, 0, 100) / 100) * (H - padY * 2);
+      pts.push([x, y, p.score, p.key]);
+    });
+    if (pts.length > 1) {
+      const d = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+      svg.appendChild(svgEl('path', {
+        d, fill: 'none', stroke: '#2c4a3e', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+      }));
+    }
+    for (const [x, y, sc, key] of pts) {
+      svg.appendChild(svgEl('circle', {
+        cx: x.toFixed(1), cy: y.toFixed(1),
+        r: key === todayKey ? 4.2 : 2.8,
+        fill: key === todayKey ? '#c44a39' : '#2c4a3e'
+      }));
+    }
+    el.curveWrap.appendChild(svg);
+  }
+
+  // ---------- Swiss Editorial Poster Generator (1080×1350 PNG) ----------
+  function renderPosterCanvas(entry, streak, series) {
+    const canvas = el.posterCanvas;
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    const W = 1080;
+    const H = 1350;
+    const mono = 'ui-monospace, "Cascadia Mono", "SF Mono", "Menlo", monospace';
+    const sans = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif';
+
+    ctx.fillStyle = '#f4f2ec';
+    ctx.fillRect(0, 0, W, H);
+
+    // Architectural frame
+    ctx.strokeStyle = '#cbc6ba';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(56, 56, W - 112, H - 112);
+
+    // Header band
+    ctx.fillStyle = '#1e1d1b';
+    ctx.font = `700 44px ${sans}`;
+    ctx.fillText('ALIGN DIAL', 96, 140);
+
+    // Vermilion Swiss registration dot
+    ctx.fillStyle = '#c44a39';
+    ctx.beginPath();
+    ctx.arc(W - 114, 124, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#5f5c55';
+    ctx.font = `500 28px ${mono}`;
+    ctx.fillText(`${entry.seed}  ·  ${t('dailyDoneTitle')}`, 96, 190);
+
+    ctx.strokeStyle = '#d4d0c5';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(96, 224);
+    ctx.lineTo(W - 96, 224);
+    ctx.stroke();
+
+    // Hero score
+    ctx.fillStyle = '#5f5c55';
+    ctx.font = `600 24px ${sans}`;
+    ctx.fillText(t('scoreLabel').toUpperCase(), 96, 290);
+
+    ctx.fillStyle = '#1e1d1b';
+    ctx.font = `700 184px ${mono}`;
+    ctx.fillText(entry.avgScore.toFixed(1), 90, 456);
+
+    ctx.fillStyle = '#5f5c55';
+    ctx.font = `500 46px ${mono}`;
+    ctx.fillText('/ 100', 555, 452);
+
+    // Streak badge right
+    ctx.fillStyle = '#5f5c55';
+    ctx.font = `600 22px ${sans}`;
+    ctx.fillText(t('streakLabel').toUpperCase(), W - 260, 290);
+    ctx.fillStyle = '#2c4a3e';
+    ctx.font = `700 72px ${mono}`;
+    ctx.fillText(`${streak}${t('daysUnit')}`, W - 260, 368);
+
+    ctx.strokeStyle = '#d4d0c5';
+    ctx.beginPath();
+    ctx.moveTo(96, 514);
+    ctx.lineTo(W - 96, 514);
+    ctx.stroke();
+
+    // 5 task rows
+    let y = 588;
+    const barX = 430;
+    const barW = 300;
+    for (const item of entry.items) {
+      ctx.fillStyle = '#1e1d1b';
+      ctx.font = `600 32px ${sans}`;
+      ctx.fillText(t(taskLabelKey(item.type)), 96, y);
+
+      ctx.fillStyle = '#e4e0d6';
+      ctx.fillRect(barX, y - 22, barW, 18);
+
+      const tier = tierForScore(item.score);
+      ctx.fillStyle = tier.cls === 'ok' ? '#266043' : tier.cls === 'warn' ? '#8c6222' : '#c44a39';
+      ctx.fillRect(barX, y - 22, Math.max(4, (item.score / 100) * barW), 18);
+
+      ctx.fillStyle = '#5f5c55';
+      ctx.font = `500 28px ${mono}`;
+      const decimals = item.unit === '°' ? 2 : 1;
+      ctx.textAlign = 'right';
+      ctx.fillText(formatSigned(item.error, item.unit, decimals), W - 180, y);
+
+      ctx.fillStyle = '#1e1d1b';
+      ctx.font = `700 32px ${mono}`;
+      ctx.fillText(String(item.score), W - 96, y);
+      ctx.textAlign = 'left';
+
+      y += 74;
+    }
+
+    // Mini 30-day trend curve
+    const gx = 96;
+    const gy = 980;
+    const gw = W - 192;
+    const gh = 180;
+    ctx.fillStyle = '#eae7df';
+    ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = '#d4d0c5';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(gx, gy, gw, gh);
+
+    ctx.fillStyle = '#5f5c55';
+    ctx.font = `600 22px ${sans}`;
+    ctx.fillText(t('curveTitle'), gx + 20, gy + 36);
+
+    const pts = [];
+    series.forEach((p, idx) => {
+      if (p.score === null) return;
+      const px = gx + 28 + (idx / 29) * (gw - 56);
+      const py = gy + 58 + (1 - clamp(p.score, 0, 100) / 100) * (gh - 82);
+      pts.push([px, py, p.key]);
+    });
+    if (pts.length > 1) {
+      ctx.strokeStyle = '#2c4a3e';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+      ctx.stroke();
+    }
+    for (const [px, py, key] of pts) {
+      ctx.fillStyle = key === todayKey ? '#c44a39' : '#2c4a3e';
+      ctx.beginPath();
+      ctx.arc(px, py, key === todayKey ? 7 : 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Footer
+    ctx.strokeStyle = '#d4d0c5';
+    ctx.beginPath();
+    ctx.moveTo(96, 1212);
+    ctx.lineTo(W - 96, 1212);
+    ctx.stroke();
+
+    ctx.fillStyle = '#5f5c55';
+    ctx.font = `500 24px ${mono}`;
+    ctx.fillText(`${VERSION_LABEL}  ·  by TaiOne`, 96, 1258);
+    ctx.textAlign = 'right';
+    ctx.fillText('peterkuo.github.io/align-dial/', W - 96, 1258);
+    ctx.textAlign = 'left';
+  }
+
+  function renderResults() {
+    const entry = state.daily[todayKey];
+    if (!entry || entry.items.length < DAILY_COUNT) return;
+    const streak = computeStreak();
+    const series = getLast30DaysSeries();
+
+    el.resultsDate.textContent = `${entry.seed}`;
+    el.resultsAvg.textContent = entry.avgScore.toFixed(1);
+    el.resultsStreak.textContent = `${streak}${t('daysUnit')}`;
+
+    el.breakdownList.replaceChildren();
+    for (const item of entry.items) {
+      const row = document.createElement('div');
+      row.className = 'breakdown-row';
+
+      const name = document.createElement('span');
+      name.textContent = t(taskLabelKey(item.type));
+
+      const track = document.createElement('div');
+      track.className = 'row-bar-track';
+      const fill = document.createElement('div');
+      fill.className = 'row-bar-fill ' + tierForScore(item.score).cls;
+      fill.style.width = `${Math.max(4, item.score)}%`;
+      track.appendChild(fill);
+
+      const err = document.createElement('span');
+      err.className = 'row-err num-tab';
+      err.dir = 'ltr';
+      err.textContent = formatSigned(item.error, item.unit, item.unit === '°' ? 2 : 1);
+
+      const sc = document.createElement('span');
+      sc.className = 'row-score num-tab';
+      sc.dir = 'ltr';
+      sc.textContent = String(item.score);
+
+      row.append(name, track, err, sc);
+      el.breakdownList.appendChild(row);
+    }
+
+    renderCurveSvg(series);
+    renderPosterCanvas(entry, streak, series);
+  }
+
+  // ---------- Sharing & Export ----------
+  function buildShareText() {
+    const entry = state.daily[todayKey];
+    if (entry && entry.items.length >= DAILY_COUNT) {
+      const marks = entry.items.map(it => (it.score >= 90 ? '■' : it.score >= 70 ? '▣' : '□')).join('');
+      return `Align Dial ${entry.seed} — ${entry.avgScore.toFixed(1)}/100\n${marks}\n${SHARE_URL}`;
+    }
+    if (mode === 'practice' && state.practice.count > 0) {
+      const avg = (state.practice.sumScore / state.practice.count).toFixed(1);
+      return `Align Dial · ${t('modePractice')} ${state.practice.count} (${avg}/100)\n${SHARE_URL}`;
+    }
+    return `Align Dial — ${t('appTitle')}\n${SHARE_URL}`;
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        showToast(t('copiedToast'));
+        return true;
+      }
+    } catch { /* fallback below */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      showToast(ok ? t('copiedToast') : t('copyFailed'));
+      return ok;
+    } catch {
+      showToast(t('copyFailed'));
+      return false;
+    }
+  }
+
+  async function handleShare(withPoster = false) {
+    const text = buildShareText();
+    if (navigator.share) {
+      try {
+        if (withPoster && !el.resultsView.hidden && el.posterCanvas.toBlob) {
+          const blob = await new Promise(resolve => el.posterCanvas.toBlob(resolve, 'image/png'));
+          if (blob && typeof File === 'function') {
+            const file = new File([blob], `align-dial-${todayKey}.png`, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: 'Align Dial', text, files: [file] });
+              showToast(t('sharedToast'));
+              return;
+            }
+          }
+        }
+        await navigator.share({ title: 'Align Dial', text });
+        showToast(t('sharedToast'));
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(text);
+  }
+
+  function downloadPosterPng() {
+    try {
+      const dataUrl = el.posterCanvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.setAttribute('href', dataUrl);
+      a.setAttribute('download', `align-dial-${todayKey}.png`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(t('posterSaved'));
+    } catch {
+      showToast(t('copyFailed'));
+    }
+  }
+
+  // ---------- Event Wiring ----------
+  el.langSelect.addEventListener('change', () => {
+    const chosen = el.langSelect.value;
+    state.lang = chosen || null;
+    saveState();
+    const target = chosen || detectLanguage(navigator.languages || [], navigator.language || 'en');
+    applyLanguage(target);
+  });
+
+  el.helpBtn.addEventListener('click', () => {
+    el.prefSound.checked = state.prefs.sound;
+    el.prefHaptic.checked = state.prefs.haptic;
+    el.prefFine.checked = state.prefs.fine;
+    if (typeof el.helpDialog.showModal === 'function') el.helpDialog.showModal();
+    else el.helpDialog.setAttribute('open', '');
+  });
+
+  el.modeDailyBtn.addEventListener('click', () => {
+    mode = 'daily';
+    loadDailyQuestion();
+  });
+
+  el.modePracticeBtn.addEventListener('click', () => {
+    mode = 'practice';
+    loadPracticeQuestion();
+  });
+
+  for (const chip of el.practiceFilters.querySelectorAll('.filter-chip')) {
+    chip.addEventListener('click', () => {
+      practiceFilter = chip.dataset.filter || 'all';
+      state.practice.lastType = practiceFilter;
+      saveState();
+      if (mode === 'practice') loadPracticeQuestion();
+    });
+  }
+
+  el.shareBtn.addEventListener('click', () => { handleShare(false); });
+  el.shareResultBtn.addEventListener('click', () => { handleShare(true); });
+  el.copySummaryBtn.addEventListener('click', () => { copyText(buildShareText()); });
+  el.downloadPosterBtn.addEventListener('click', downloadPosterPng);
+  el.goPracticeBtn.addEventListener('click', () => {
+    mode = 'practice';
+    loadPracticeQuestion();
+  });
+
+  el.fineBtn.addEventListener('click', () => {
+    fineMode = !fineMode;
+    updateFineButton();
+  });
+
+  el.nudgeLeft.addEventListener('click', () => stepDial(-1, 1));
+  el.nudgeRight.addEventListener('click', () => stepDial(1, 1));
+  el.actionBtn.addEventListener('click', advance);
+
+  // Pointer drag with smooth damped inertia on lower lens-ring dial
+  el.dialTrack.addEventListener('pointerdown', e => {
+    if (revealed || !currentTask) return;
+    stopInertia();
+    dragging = true;
+    activePointerId = e.pointerId;
+    lastPointerX = e.clientX;
+    lastPointerTime = performance.now();
+    velocity = 0;
+    try { el.dialTrack.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  });
+
+  el.dialTrack.addEventListener('pointermove', e => {
+    if (!dragging || e.pointerId !== activePointerId || revealed || !currentTask) return;
+    const now = performance.now();
+    const dx = e.clientX - lastPointerX;
+    const dt = Math.max(1, now - lastPointerTime);
+    const scale = (fineMode || e.shiftKey) ? 0.25 : 1;
+    const deltaUnits = (dx / currentTask.pxPerUnit) * scale;
+    velocity = velocity * 0.6 + (deltaUnits / dt) * 0.4;
+    lastPointerX = e.clientX;
+    lastPointerTime = now;
+    setDialValue(dialValue + deltaUnits, true);
+  });
+
+  function endDrag(e) {
+    if (!dragging || e.pointerId !== activePointerId) return;
+    dragging = false;
+    activePointerId = null;
+    try { el.dialTrack.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    if (Math.abs(velocity) > 0.002) startInertia();
+  }
+
+  el.dialTrack.addEventListener('pointerup', endDrag);
+  el.dialTrack.addEventListener('pointercancel', endDrag);
+
+  el.dialTrack.addEventListener('wheel', e => {
+    if (revealed || !currentTask) return;
+    e.preventDefault();
+    const dir = (e.deltaY || e.deltaX) > 0 ? 1 : -1;
+    stepDial(dir, e.shiftKey ? 0.25 : 1);
+  }, { passive: false });
+
+  // Preferences inside Help dialog
+  el.prefSound.addEventListener('change', () => {
+    state.prefs.sound = el.prefSound.checked;
+    saveState();
+  });
+  el.prefHaptic.addEventListener('change', () => {
+    state.prefs.haptic = el.prefHaptic.checked;
+    saveState();
+  });
+  el.prefFine.addEventListener('change', () => {
+    state.prefs.fine = el.prefFine.checked;
+    fineMode = state.prefs.fine;
+    updateFineButton();
+    saveState();
+  });
+
+  // Two-step guarded Reset with Undo
+  el.resetDataBtn.addEventListener('click', () => {
+    if (el.resetDataBtn.dataset.armed !== '1') {
+      el.resetDataBtn.dataset.armed = '1';
+      el.resetDataBtn.textContent = t('resetConfirm');
+      clearTimeout(resetArmedTimer);
+      resetArmedTimer = setTimeout(() => {
+        el.resetDataBtn.dataset.armed = '0';
+        el.resetDataBtn.textContent = t('resetData');
+      }, 4000);
+      return;
+    }
+    clearTimeout(resetArmedTimer);
+    el.resetDataBtn.dataset.armed = '0';
+    el.resetDataBtn.textContent = t('resetData');
+    undoSnapshot = JSON.stringify(state);
+    state.daily = {};
+    state.practice = { count: 0, sumScore: 0, best: 0, lastType: 'all' };
+    practiceFilter = 'all';
+    clearStorage();
+    el.undoResetBtn.hidden = false;
+    showToast(t('resetDone'));
+    if (mode === 'daily') loadDailyQuestion();
+    else loadPracticeQuestion();
+  });
+
+  el.undoResetBtn.addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    try {
+      const restored = JSON.parse(undoSnapshot);
+      state.daily = restored.daily || {};
+      state.practice = restored.practice || state.practice;
+      practiceFilter = state.practice.lastType || 'all';
+      saveState();
+    } catch { /* ignore */ }
+    undoSnapshot = null;
+    el.undoResetBtn.hidden = true;
+    if (mode === 'daily') loadDailyQuestion();
+    else loadPracticeQuestion();
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (el.helpDialog.open) {
+      if (e.key === 'Escape') el.helpDialog.close();
+      return;
+    }
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.key === '?') {
+      e.preventDefault();
+      el.helpBtn.click();
+    } else if (e.key === 'ArrowLeft') {
+      if (!el.playView.hidden) {
+        e.preventDefault();
+        stepDial(-1, e.shiftKey ? 0.25 : 1);
+      }
+    } else if (e.key === 'ArrowRight') {
+      if (!el.playView.hidden) {
+        e.preventDefault();
+        stepDial(1, e.shiftKey ? 0.25 : 1);
+      }
+    } else if (e.key === 'f' || e.key === 'F') {
+      fineMode = !fineMode;
+      updateFineButton();
+    } else if ((e.key === 'Enter' || e.key === ' ') && tag !== 'BUTTON' && tag !== 'A') {
+      if (!el.playView.hidden) {
+        e.preventDefault();
+        advance();
+      }
+    }
+  });
+
+  // Global error escape hatch (uses replace to stay strict-offline compliant)
+  function showErrorBanner() {
+    el.errorBanner.hidden = false;
+  }
+  window.addEventListener('error', showErrorBanner);
+  window.addEventListener('unhandledrejection', showErrorBanner);
+
+  el.errorReloadBtn.addEventListener('click', () => {
+    location.replace(location.href);
+  });
+  el.errorResetBtn.addEventListener('click', () => {
+    clearStorage();
+    location.replace(location.href);
+  });
+
+  // ---------- Boot ----------
+  buildDialScale();
+  populateLanguages();
+  applyLanguage(resolveInitialLang());
+  loadDailyQuestion();
+})();
+</script>
+</body>
+</html>
