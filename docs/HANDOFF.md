@@ -9,7 +9,7 @@
 - **R053 分享歸類**：屬「成果／測驗型」工具，主頁次列常駐分享鍵（`#shareBtn`），每日結算卡另附複製戰績、原生分享海報 PNG（`#shareResultBtn`）與下載海報（`#downloadPosterBtn`）。
 - **R042 署名與連結**：頂部同列純文字顯示 `v001 · Beta by TaiOne`（`dir="ltr"`、不可點擊）；說明頁底部附 `查看 TaiOne 的其他應用程式 ↗` 連向公開目錄。`offline.html` 轉為純文字網址 `peterkuo.github.io/webApps/` 以維持嚴格零 `href=`/`src=` 與歷史封存 CSP。
 - **R020 音訊政策**：阻尼刻度音與微震動預設關閉，啟用後僅於使用者滑動刻度當下觸發短音，無任何背景或無聲音訊循環。
-- **版號策略**：`version.js` 維持 `const RELEASE = 'v001';`，UI 與海報顯示 `v001 · Beta`。
+- **版號策略**：`version.js` 維持 `const RELEASE = 'v002';`，UI 與海報顯示 `v002 · Beta`。
 
 ## 檔案分工、資料保存、版本與快取機制
 - 核心檔案：`index.html`、`style.css`、`app.js`、`locales.js`（18 語系完整）、`site.js`、`sw.js`、`download.js`、`versions.js`、`version.js`、`manifest.webmanifest`、`offline.html`、`icons/app-{180,192,512}.png`。
@@ -51,18 +51,21 @@ node tools/publish-app.mjs align-dial --publish --queue
 - 本機環境註記：從目前主機直連 `*.github.io`（包含 `align-dial/` 與 `webApps/`）皆出現 TCP 連線逾時（`curl exit 28`），故正式站 HTTP 狀態待外部網路／手機實機二次開啟確認。
 
 ## 如何查核線上版本與本機待發布內容
-- 正式站 `version.js` 應為 `const RELEASE = 'v001';`，首頁頂部顯示 `v001 · Beta by TaiOne`。
+- 正式站 `version.js` 應為 `const RELEASE = 'v002';`，首頁頂部顯示 `v002 · Beta by TaiOne`。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count`，固定路徑 `/align-dial/`（僅正式站線上觸發，不送參數與操作資料）。
 - Search Console：尚未設定專屬驗證標籤。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：19/19 PASS（18 語系、離線單檔、`sw.js` 雙快取、GoatCounter 範圍、安全區、`directory-names.json`、無孤兒控件）。
-- `node tools/stability-lint.mjs align-dial`：0 error(s), 0 warn(s)。
-- `node tools/stability-smoke.mjs align-dial`：5/5 gates PASS。
-- 深度無頭瀏覽器互動煙霧測試（Edge CDP）：5 題每日流程（三點等距／水平傾角／字距平衡／視覺重心／圓心偏移）、阻尼滾輪拖曳與 `0.25×` 微調、`1080×1350` 瑞士海報 PNG 生成（176,942 bytes）、30 天 SVG 曲線、`localStorage` 重整還原、自由練習篩選不污染每日紀錄、桌面 `1280×800`＋手機直式 `390×844`＋橫式 `844×390` 無溢位、`de`/`ar`（RTL）無溢位、雙步重設與復原、`file://` 實開 `offline.html` 互動皆 PASS，0 `console.error`/0 `pageerror`。
-- GitHub Actions `verify.yml`：修正範本 `tools/smoke.mjs:202` `pathToFileURL(offlinePath).href`（`offlinePath` 已是 `URL` 物件）導致的 `ERR_INVALID_ARG_TYPE`，已推送重跑。
+- **v002 修繕摘要（依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）**：
+  1. 修正阻尼滾輪 `updateDialVisual()` 反向拖曳與 1.45× 漂移，改為 1:1 正向跟手位移；對齊 `stepDial()` 與拖曳之 `0.25×` 微調倍率並避免與 `Shift` 疊乘；自動記憶 `#fineBtn` 微調切換狀態。
+  2. 修正 `balance` 視覺重心題圓形面積漏乘 `π/4` 的力矩誤差，並限制物體寬度與端點座標防呆不超出橫樑；修正 `glyphMeanEdges()` 對 `GLYPHS.O` 橢圓納入筆畫外緣 `SW / 2` 消除上下切片偏差。
+  3. 統一每日完賽後 `#shareBtn` 與 `#shareResultBtn` 皆帶出海報 PNG 分享；`buildShareText()` 補齊各題有號誤差摘要；`renderPosterCanvas()` 改用 `measureText()` 動態定位 `/ 100`、右對齊連勝並以 `maxWidth` 防止多語題名撞條；結算頁操作鈕移至明細正下方以進入手機首屏。
+  4. 移除與 `#feedbackError` 重複的 `#stageReadout`；調降行動版 `--top-gap` 至 `12px`、放大 `#fineBtn`/`.filter-chip`/`.danger-btn` 至 `44px` 熱區、觸控裝置自動隱藏鍵盤提示；`#toast` 升級為 `popover="manual"` Top Layer 顯示（R098）。
+- `node --test tools/verify.mjs`（v002）：19/19 PASS（18 語系、離線單檔、`sw.js` 雙快取、GoatCounter 範圍、安全區、`directory-names.json`、無孤兒控件）。
+- `node tools/stability-lint.mjs align-dial`（v002）：0 error(s), 0 warn(s)。
+- `node tools/stability-smoke.mjs align-dial`（v002）：5/5 gates PASS。
 - 實機待測：外部網路／手機實機開啟正式站、iPhone Safari 加入主畫面、頂部安全區清晰度、單手阻尼滑動手感、原生分享 PNG 海報與 Android Chrome 觸控震動。
 
 ## 已知限制與下一步

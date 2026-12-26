@@ -28,7 +28,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-name" dir="ltr">Align Dial</span>
-        <span class="brand-meta" dir="ltr"><small id="version">v001 · Beta</small> <span class="author">by TaiOne</span></span>
+        <span class="brand-meta" dir="ltr"><small id="version">v002 · Beta</small> <span class="author">by TaiOne</span></span>
       </div>
       <div class="topbar-actions">
         <select id="language" aria-label="Language"></select>
@@ -70,7 +70,6 @@
               <span class="meta-sep" aria-hidden="true">·</span>
               <span id="taskTitle" class="stage-title">Center Offset</span>
             </div>
-            <span id="stageReadout" class="stage-readout num-tab" dir="ltr">— px</span>
           </div>
 
           <div class="canvas-wrap">
@@ -136,6 +135,17 @@
 
           <div id="breakdownList" class="breakdown-list"></div>
 
+          <div class="results-actions">
+            <button id="copySummaryBtn" type="button" class="secondary-btn" data-text="copySummary">Copy</button>
+            <button id="shareResultBtn" type="button" class="primary-btn compact-btn" data-text="share">Share</button>
+            <button id="downloadPosterBtn" type="button" class="secondary-btn" data-text="downloadPoster">Poster PNG</button>
+            <button id="goPracticeBtn" type="button" class="secondary-btn" data-text="goPractice">Practice</button>
+          </div>
+
+          <div class="poster-block">
+            <canvas id="posterCanvas" width="1080" height="1350" class="poster-preview" aria-label="Swiss poster score card"></canvas>
+          </div>
+
           <div class="curve-block">
             <div class="curve-head">
               <span class="curve-title" data-text="curveTitle">30-Day Curve</span>
@@ -143,22 +153,11 @@
             </div>
             <div id="curveWrap" class="curve-wrap"></div>
           </div>
-
-          <div class="poster-block">
-            <canvas id="posterCanvas" width="1080" height="1350" class="poster-preview" aria-label="Swiss poster score card"></canvas>
-          </div>
-
-          <div class="results-actions">
-            <button id="copySummaryBtn" type="button" class="secondary-btn" data-text="copySummary">Copy</button>
-            <button id="shareResultBtn" type="button" class="primary-btn compact-btn" data-text="share">Share</button>
-            <button id="downloadPosterBtn" type="button" class="secondary-btn" data-text="downloadPoster">Poster PNG</button>
-            <button id="goPracticeBtn" type="button" class="secondary-btn" data-text="goPractice">Practice</button>
-          </div>
         </div>
       </section>
     </main>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
     <div id="errorBanner" class="error-banner" role="alert" hidden>
       <span data-text="errorTitle">Unexpected error</span>
       <button id="errorReloadBtn" type="button" class="tiny-btn" data-text="errorReload">Reload</button>

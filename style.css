@@ -13,7 +13,7 @@
   --warn: #8c6222;
   --radius: 14px;
   --tap-min: 44px;
-  --top-gap: 40px;
+  --top-gap: 12px;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Hiragino Sans", "Microsoft JhengHei", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Menlo", monospace;
 }
@@ -268,14 +268,14 @@ body {
 }
 
 .filter-chip {
-  min-height: 36px;
-  padding: 0 11px;
+  min-height: var(--tap-min);
+  padding: 0 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink-muted);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -335,15 +335,6 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.stage-readout {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-  min-width: 68px;
-  text-align: end;
-  flex-shrink: 0;
 }
 
 .canvas-wrap {
@@ -435,16 +426,26 @@ body {
   white-space: nowrap;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .dial-toolbar {
+    justify-content: flex-end;
+  }
+
+  .dial-hint {
+    display: none;
+  }
+}
+
 .fine-btn {
-  min-height: 34px;
-  min-width: 82px;
-  padding: 0 10px;
+  min-height: var(--tap-min);
+  min-width: 90px;
+  padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
@@ -774,9 +775,12 @@ body {
 /* Toast & Error Banner */
 .toast {
   position: fixed;
+  inset: auto;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
   transform: translateX(-50%);
+  margin: 0;
+  border: 0;
   padding: 9px 16px;
   border-radius: 999px;
   background: var(--ink);
@@ -790,6 +794,10 @@ body {
 
 .toast[hidden] {
   display: none;
+}
+
+.toast:popover-open {
+  display: block;
 }
 
 .error-banner {
@@ -918,8 +926,8 @@ dialog::backdrop {
 }
 
 .danger-btn {
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: var(--tap-min);
+  padding: 0 14px;
   border: 1px solid #d7aaa3;
   border-radius: 9px;
   background: #fdf4f2;

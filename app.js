@@ -250,11 +250,13 @@
       let minX = g.w;
       let maxX = 0;
       if (g.ellipse) {
-        const dy = (y - g.ellipse.cy) / g.ellipse.ry;
+        const outerRx = g.ellipse.rx + SW / 2;
+        const outerRy = g.ellipse.ry + SW / 2;
+        const dy = (y - g.ellipse.cy) / outerRy;
         if (Math.abs(dy) <= 1) {
-          const span = g.ellipse.rx * Math.sqrt(Math.max(0, 1 - dy * dy));
-          minX = Math.max(0, g.ellipse.cx - span - SW / 2);
-          maxX = Math.min(g.w, g.ellipse.cx + span + SW / 2);
+          const span = outerRx * Math.sqrt(Math.max(0, 1 - dy * dy));
+          minX = Math.max(0, g.ellipse.cx - span);
+          maxX = Math.min(g.w, g.ellipse.cx + span);
         }
       } else {
         for (const [x1, y1, x2, y2] of g.segs) {
@@ -322,7 +324,7 @@
       const radius = 64 + Math.round(rng() * 14);
       const startOffset = Number(nonZeroOffset(rng, 8, 21).toFixed(2));
       return {
-        type, unit: 'px', decimals: 1, min: -34, max: 34, step: 0.5, fineStep: 0.1,
+        type, unit: 'px', decimals: 1, min: -34, max: 34, step: 0.4, fineStep: 0.1,
         pxPerUnit: 4.4, startOffset, rad, radius, cx: 160, cy: 120
       };
     }
@@ -333,7 +335,7 @@
       const blockH = 22 + Math.round(rng() * 20);
       const sunX = -monolithSide * (36 + Math.round(rng() * 28));
       return {
-        type, unit: '°', decimals: 2, min: -10, max: 10, step: 0.1, fineStep: 0.05,
+        type, unit: '°', decimals: 2, min: -10, max: 10, step: 0.2, fineStep: 0.05,
         pxPerUnit: 18, startOffset, cx: 160, cy: 132,
         barHalf: 92, monolithX: monolithSide * (18 + Math.round(rng() * 22)),
         blockW, blockH, sunX, sunR: 9 + Math.round(rng() * 4)
@@ -347,7 +349,7 @@
       const startOffset = Number(nonZeroOffset(rng, 9, 24).toFixed(2));
       const styleVariant = rng() < 0.5 ? 'dots' : 'bars';
       return {
-        type, unit: 'px', decimals: 1, min: -36, max: 36, step: 0.5, fineStep: 0.1,
+        type, unit: 'px', decimals: 1, min: -36, max: 36, step: 0.4, fineStep: 0.1,
         pxPerUnit: 4.2, startOffset, xA, xC, cy: 120, styleVariant
       };
     }
@@ -366,7 +368,7 @@
       const targetXM = (xL + eL.r + xR + eR.l - eM.l - eM.r) / 2;
       const startOffset = Number(nonZeroOffset(rng, 8, 19).toFixed(2));
       return {
-        type, unit: 'px', decimals: 1, min: -32, max: 32, step: 0.5, fineStep: 0.1,
+        type, unit: 'px', decimals: 1, min: -32, max: 32, step: 0.4, fineStep: 0.1,
         pxPerUnit: 4.4, startOffset, triad, xL, xR, targetXM, yTop: 90
       };
     }
@@ -374,18 +376,22 @@
     const leftMass = 14 + Math.round(rng() * 16);  // radius or side weight
     const ratio = 1.45 + rng() * 0.95;
     const flip = rng() < 0.5;
-    const w1 = flip ? Math.round(leftMass * ratio) : leftMass;
-    const w2 = flip ? leftMass : Math.round(leftMass * ratio);
-    const x1 = 76 + Math.round(rng() * 24);
-    const x2 = 244 - Math.round(rng() * 24);
-    const area1 = w1 * w1;
-    const area2 = w2 * w2;
+    const w1 = Math.min(58, flip ? Math.round(leftMass * ratio) : leftMass);
+    const w2 = Math.min(58, flip ? leftMass : Math.round(leftMass * ratio));
+    const minX1 = Math.ceil(42 + w1 / 2 + 4);
+    const maxX2 = Math.floor(278 - w2 / 2 - 4);
+    const x1 = Math.max(minX1, 76 + Math.round(rng() * 24));
+    const x2 = Math.min(maxX2, 244 - Math.round(rng() * 24));
+    const leftIsCircle = flip;
+    const rightIsCircle = !flip;
+    const area1 = leftIsCircle ? (Math.PI / 4) * w1 * w1 : w1 * w1;
+    const area2 = rightIsCircle ? (Math.PI / 4) * w2 * w2 : w2 * w2;
     const targetFulcrum = (area1 * x1 + area2 * x2) / (area1 + area2);
     const startOffset = Number(nonZeroOffset(rng, 10, 26).toFixed(2));
     return {
-      type: 'balance', unit: 'px', decimals: 1, min: -38, max: 38, step: 0.5, fineStep: 0.1,
+      type: 'balance', unit: 'px', decimals: 1, min: -38, max: 38, step: 0.4, fineStep: 0.1,
       pxPerUnit: 4.0, startOffset, x1, x2, w1, w2, targetFulcrum, beamY: 136,
-      leftIsCircle: flip, rightIsCircle: !flip
+      leftIsCircle, rightIsCircle
     };
   }
 
@@ -447,7 +453,6 @@
     practiceFilters: document.getElementById('practiceFilters'),
     taskCounter: document.getElementById('taskCounter'),
     taskTitle: document.getElementById('taskTitle'),
-    stageReadout: document.getElementById('stageReadout'),
     stageSvg: document.getElementById('stageSvg'),
     feedbackStrip: document.getElementById('feedbackStrip'),
     feedbackTier: document.getElementById('feedbackTier'),
@@ -568,14 +573,26 @@
     if (!el.resultsView.hidden) renderResults();
   }
 
-  // ---------- Toast ----------
+  // ---------- Toast (R098 Top Layer via Popover API with hidden fallback) ----------
+  function hideToast() {
+    try {
+      if (typeof el.toast.hidePopover === 'function' && el.toast.matches(':popover-open')) {
+        el.toast.hidePopover();
+      }
+    } catch { /* ignore */ }
+    el.toast.hidden = true;
+  }
+
   function showToast(message) {
     clearTimeout(toastTimer);
     el.toast.textContent = message;
     el.toast.hidden = false;
-    toastTimer = setTimeout(() => {
-      el.toast.hidden = true;
-    }, 1800);
+    try {
+      if (typeof el.toast.showPopover === 'function') {
+        if (!el.toast.matches(':popover-open')) el.toast.showPopover();
+      }
+    } catch { /* fallback to fixed positioning */ }
+    toastTimer = setTimeout(hideToast, 1800);
   }
 
   // ---------- Build Vernier Dial Scale ----------
@@ -606,7 +623,8 @@
 
   function updateDialVisual() {
     if (!dialScaleGroup || !currentTask) return;
-    const rawShift = -dialValue * currentTask.pxPerUnit * 1.45;
+    // 1:1 positive displacement so the vernier ticks follow the thumb directly
+    const rawShift = dialValue * currentTask.pxPerUnit;
     // Modulo 100px keeps the infinite vernier drum seamlessly textured across all ranges
     const wrapped = ((rawShift % 100) + 100) % 100 - 50;
     dialScaleGroup.setAttribute('transform', `translate(${wrapped.toFixed(2)}, 0)`);
@@ -827,11 +845,12 @@
     velocity = 0;
   }
 
-  function stepDial(dir, multiplier = 1) {
+  function stepDial(dir, isFineOverride = false) {
     if (!currentTask || revealed) return;
     stopInertia();
-    const base = fineMode ? currentTask.fineStep : currentTask.step;
-    setDialValue(dialValue + dir * base * multiplier, true);
+    const isFine = fineMode || Boolean(isFineOverride);
+    const delta = isFine ? currentTask.fineStep : currentTask.step;
+    setDialValue(dialValue + dir * delta, true);
   }
 
   function startInertia() {
@@ -915,11 +934,6 @@
         ? `${String(currentTaskIndex + 1).padStart(2, '0')} / ${String(DAILY_COUNT).padStart(2, '0')}`
         : `#${String(state.practice.count + (revealed ? 0 : 1)).padStart(2, '0')}`;
       el.taskTitle.textContent = t(taskLabelKey(currentTask.type));
-      if (revealed && lastResult) {
-        el.stageReadout.textContent = formatSigned(lastResult.error, currentTask.unit, currentTask.decimals);
-      } else {
-        el.stageReadout.textContent = currentTask.unit === '°' ? '— °' : '— px';
-      }
     }
 
     el.dialTrack.classList.toggle('locked', revealed);
@@ -1172,19 +1186,23 @@
 
     ctx.fillStyle = '#1e1d1b';
     ctx.font = `700 184px ${mono}`;
-    ctx.fillText(entry.avgScore.toFixed(1), 90, 456);
+    const scoreStr = entry.avgScore.toFixed(1);
+    const scoreWidth = ctx.measureText(scoreStr).width;
+    ctx.fillText(scoreStr, 90, 456);
 
     ctx.fillStyle = '#5f5c55';
     ctx.font = `500 46px ${mono}`;
-    ctx.fillText('/ 100', 555, 452);
+    ctx.fillText('/ 100', Math.min(W - 230, 90 + scoreWidth + 16), 452);
 
-    // Streak badge right
+    // Streak badge right (right-aligned to inner frame margin)
+    ctx.textAlign = 'right';
     ctx.fillStyle = '#5f5c55';
     ctx.font = `600 22px ${sans}`;
-    ctx.fillText(t('streakLabel').toUpperCase(), W - 260, 290);
+    ctx.fillText(t('streakLabel').toUpperCase(), W - 96, 290);
     ctx.fillStyle = '#2c4a3e';
     ctx.font = `700 72px ${mono}`;
-    ctx.fillText(`${streak}${t('daysUnit')}`, W - 260, 368);
+    ctx.fillText(`${streak}${t('daysUnit')}`, W - 96, 368);
+    ctx.textAlign = 'left';
 
     ctx.strokeStyle = '#d4d0c5';
     ctx.beginPath();
@@ -1199,7 +1217,7 @@
     for (const item of entry.items) {
       ctx.fillStyle = '#1e1d1b';
       ctx.font = `600 32px ${sans}`;
-      ctx.fillText(t(taskLabelKey(item.type)), 96, y);
+      ctx.fillText(t(taskLabelKey(item.type)), 96, y, barX - 116);
 
       ctx.fillStyle = '#e4e0d6';
       ctx.fillRect(barX, y - 22, barW, 18);
@@ -1321,7 +1339,8 @@
     const entry = state.daily[todayKey];
     if (entry && entry.items.length >= DAILY_COUNT) {
       const marks = entry.items.map(it => (it.score >= 90 ? '■' : it.score >= 70 ? '▣' : '□')).join('');
-      return `Align Dial ${entry.seed} — ${entry.avgScore.toFixed(1)}/100\n${marks}\n${SHARE_URL}`;
+      const errs = entry.items.map(it => formatSigned(it.error, it.unit, it.unit === '°' ? 2 : 1)).join(' · ');
+      return `Align Dial ${entry.seed} — ${entry.avgScore.toFixed(1)}/100\n${marks}  (${errs})\n${SHARE_URL}`;
     }
     if (mode === 'practice' && state.practice.count > 0) {
       const avg = (state.practice.sumScore / state.practice.count).toFixed(1);
@@ -1358,9 +1377,14 @@
 
   async function handleShare(withPoster = false) {
     const text = buildShareText();
+    const entry = state.daily[todayKey];
+    const hasDailyDone = Boolean(entry && entry.items.length >= DAILY_COUNT);
     if (navigator.share) {
       try {
-        if (withPoster && !el.resultsView.hidden && el.posterCanvas.toBlob) {
+        if (withPoster && hasDailyDone && el.posterCanvas.toBlob) {
+          if (el.resultsView.hidden) {
+            renderPosterCanvas(entry, computeStreak(), getLast30DaysSeries());
+          }
           const blob = await new Promise(resolve => el.posterCanvas.toBlob(resolve, 'image/png'));
           if (blob && typeof File === 'function') {
             const file = new File([blob], `align-dial-${todayKey}.png`, { type: 'image/png' });
@@ -1432,7 +1456,10 @@
     });
   }
 
-  el.shareBtn.addEventListener('click', () => { handleShare(false); });
+  el.shareBtn.addEventListener('click', () => {
+    const entry = state.daily[todayKey];
+    handleShare(Boolean(entry && entry.items.length >= DAILY_COUNT));
+  });
   el.shareResultBtn.addEventListener('click', () => { handleShare(true); });
   el.copySummaryBtn.addEventListener('click', () => { copyText(buildShareText()); });
   el.downloadPosterBtn.addEventListener('click', downloadPosterPng);
@@ -1443,11 +1470,14 @@
 
   el.fineBtn.addEventListener('click', () => {
     fineMode = !fineMode;
+    state.prefs.fine = fineMode;
+    el.prefFine.checked = fineMode;
+    saveState();
     updateFineButton();
   });
 
-  el.nudgeLeft.addEventListener('click', () => stepDial(-1, 1));
-  el.nudgeRight.addEventListener('click', () => stepDial(1, 1));
+  el.nudgeLeft.addEventListener('click', () => stepDial(-1, false));
+  el.nudgeRight.addEventListener('click', () => stepDial(1, false));
   el.actionBtn.addEventListener('click', advance);
 
   // Pointer drag with smooth damped inertia on lower lens-ring dial
@@ -1490,7 +1520,7 @@
     if (revealed || !currentTask) return;
     e.preventDefault();
     const dir = (e.deltaY || e.deltaX) > 0 ? 1 : -1;
-    stepDial(dir, e.shiftKey ? 0.25 : 1);
+    stepDial(dir, e.shiftKey);
   }, { passive: false });
 
   // Preferences inside Help dialog
@@ -1564,15 +1594,18 @@
     } else if (e.key === 'ArrowLeft') {
       if (!el.playView.hidden) {
         e.preventDefault();
-        stepDial(-1, e.shiftKey ? 0.25 : 1);
+        stepDial(-1, e.shiftKey);
       }
     } else if (e.key === 'ArrowRight') {
       if (!el.playView.hidden) {
         e.preventDefault();
-        stepDial(1, e.shiftKey ? 0.25 : 1);
+        stepDial(1, e.shiftKey);
       }
     } else if (e.key === 'f' || e.key === 'F') {
       fineMode = !fineMode;
+      state.prefs.fine = fineMode;
+      el.prefFine.checked = fineMode;
+      saveState();
       updateFineButton();
     } else if ((e.key === 'Enter' || e.key === ' ') && tag !== 'BUTTON' && tag !== 'A') {
       if (!el.playView.hidden) {
